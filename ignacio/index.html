@@ -3,20 +3,430 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ignacio · Brexit: Promises and Machines</title>
-<link rel="stylesheet" href="../shared/base.css">
+<title>£350M a week · The promise and the machine</title>
 <style>
-main{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:6vw;gap:2vh}
-h1{font-size:clamp(4rem,16vw,16rem);line-height:.85;text-transform:uppercase}
-.back{color:var(--accent)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09090b;--fg:#f4f1ea;--muted:#9a968e;--line:#2a2a30;
+  --red:#ff2d2d;--blue:#2f80ff;--accent:var(--red);
+  --display:Impact,Haettenschweiler,"Arial Narrow Bold","Roboto Condensed","Arial Black",sans-serif;
+  --text:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mx:0;--my:0;
+}
+body[data-theme="machine"]{--accent:var(--blue)}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth;background:var(--bg)}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+canvas#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* chrome */
+.bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:5;transition:background .6s}
+.home{position:fixed;top:22px;left:6vw;z-index:5;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
+.home:hover,.home:focus-visible{color:var(--fg)}
+.count{position:fixed;bottom:22px;right:60px;z-index:5;font-family:var(--display);font-size:1.1rem;letter-spacing:.06em;color:var(--muted)}
+.count b{color:var(--fg);font-weight:400}
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:4px}
+.dots button{width:22px;height:18px;background:none;border:0;cursor:pointer;display:grid;place-items:center}
+.dots button::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--muted);opacity:.5;transition:transform .3s,background .3s,opacity .3s}
+.dots button[aria-current="true"]::before{background:var(--accent);opacity:1;transform:scale(1.9)}
+.dots button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* slides */
+main{position:relative;z-index:1}
+section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:12vh 6vw;perspective:1100px}
+.label{font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:2.2vh;transition:color .6s}
+h1,h2,.big{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.86;letter-spacing:-.005em}
+h1{font-size:clamp(4.5rem,19vw,17rem)}
+.big{font-size:clamp(4.5rem,18vw,16rem)}
+.big.long{font-size:clamp(3.2rem,12.5vw,11.5rem)}
+h2{font-size:clamp(2.8rem,8.6vw,8.5rem);max-width:13ch}
+p.lead{font-size:clamp(1.05rem,1.55vw,1.45rem);line-height:1.45;max-width:34ch;margin-top:3.2vh;color:var(--fg)}
+p.lead + p.lead{margin-top:1.4vh}
+.cite{display:block;margin-top:1.6vh;font-size:.82rem;letter-spacing:.06em;color:var(--muted)}
+.by{margin-top:4vh;font-size:.85rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.hint{margin-top:6vh;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.hint i{display:inline-block;font-style:normal;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+
+/* 3D reveal + pointer tilt */
+.rv{opacity:0;transform:translateY(46px) rotateX(-38deg);transform-origin:50% 100%;transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.on .rv{opacity:1;transform:none}
+.on .rv:nth-child(2){transition-delay:.08s}
+.on .rv:nth-child(3){transition-delay:.18s}
+.on .rv:nth-child(4){transition-delay:.28s}
+.on .rv:nth-child(5){transition-delay:.38s}
+.tilt{display:inline-block;transform:rotateY(calc(var(--mx)*7deg)) rotateX(calc(var(--my)*-5deg));transform-style:preserve-3d;will-change:transform}
+.extrude{color:var(--fg);text-shadow:
+  1px 1px 0 #b81616,2px 2px 0 #b01414,3px 3px 0 #a81212,4px 4px 0 #a01010,
+  5px 5px 0 #980e0e,6px 6px 0 #900c0c,7px 7px 0 #880a0a,8px 8px 0 #800808,
+  9px 9px 0 #780606,10px 10px 0 #700404,18px 22px 40px rgba(0,0,0,.6)}
+.acc{color:var(--accent);transition:color .6s}
+
+blockquote h2{max-width:11ch}
+blockquote h2::before{content:"\201C"}
+blockquote h2::after{content:"\201D"}
+
+.stamp{display:inline-block;font-family:var(--display);text-transform:uppercase;font-size:clamp(4.5rem,17vw,15rem);line-height:.9;color:var(--red);border:.07em solid var(--red);padding:.06em .18em .02em;margin:.18em 0 .32em .04em;transform:rotate(-7deg) scale(3);opacity:0;transition:transform .55s cubic-bezier(.2,1.4,.3,1) .25s,opacity .3s .25s}
+.on .stamp{transform:rotate(-7deg) scale(1);opacity:1}
+
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,25rem));gap:22px;margin-top:5vh;perspective:1100px}
+.card{background:rgba(9,9,11,.82);border:1px solid var(--line);border-top:4px solid var(--accent);padding:26px 26px 22px;transform-style:preserve-3d;transition:transform .25s ease-out,border-color .6s}
+.card h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(1.7rem,2.6vw,2.5rem);line-height:.95;transform:translateZ(34px)}
+.card p{margin-top:12px;line-height:1.45;font-size:1rem;transform:translateZ(18px)}
+.card .cite{transform:translateZ(10px)}
+
+.sources{justify-content:flex-start;padding-top:16vh}
+.sources ol{list-style:none;margin-top:4vh;max-width:74ch;display:grid;gap:14px}
+.sources li{font-size:.92rem;line-height:1.5;color:var(--muted);padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
+.sources li a{color:var(--fg);text-decoration-color:var(--line)}
+.sources li a:hover{text-decoration-color:var(--accent)}
+.back{display:inline-block;margin-top:6vh;font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,3vw,2.6rem);text-decoration:none;border-bottom:3px solid var(--accent)}
+
+@media(max-width:800px){
+  .cards{grid-template-columns:1fr}
+  .dots{right:6px}
+  section{padding-right:12vw}
+  .extrude{text-shadow:1px 1px 0 #b01414,2px 2px 0 #a01010,3px 3px 0 #900c0c,4px 4px 0 #800808,5px 5px 0 #700404}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv,.stamp{transition:none}
+  .tilt{transform:none}
+  .hint i{animation:none}
+}
 </style>
 </head>
-<body>
+<body data-theme="promise">
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="bar" id="bar"></div>
+<a class="home" href="../">← Team</a>
+<div class="count" aria-hidden="true"><b id="cur">01</b> / <span id="tot">13</span></div>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+
 <main>
-  <p class="small">01 / 05</p>
-  <h1>Ignacio</h1>
-  <p class="small">Page coming soon. Replace this file with your own page.</p>
-  <p class="small"><a class="back" href="../">← Back to the team</a></p>
+
+<section data-shape="sphere" data-theme="promise" aria-label="Title">
+  <p class="label rv">Brexit · Promises and machines</p>
+  <h1 class="rv"><span class="tilt extrude">£350M<br>a week</span></h1>
+  <p class="lead rv">A promise on the side of a bus. And the machine that carried it to millions of screens.</p>
+  <p class="by rv">Ignacio Pérez Monroy</p>
+  <p class="hint rv">Scroll <i>↓</i></p>
+</section>
+
+<section data-shape="coin" data-theme="promise" aria-label="The promise">
+  <p class="label rv">The promise · 2016</p>
+  <h2 class="rv"><span class="tilt">Let’s fund our <span class="acc">NHS</span> instead</span></h2>
+  <p class="lead rv">Vote Leave told voters that the UK sent the EU £350 million every week, and that this money would be given to the NHS.</p>
+</section>
+
+<section data-shape="col350" data-theme="promise" aria-label="The gross figure">
+  <p class="label rv">The number · 1 of 3</p>
+  <p class="big rv"><span class="tilt">£350M</span></p>
+  <p class="lead rv">The gross figure. It counts money that never left the UK.</p>
+</section>
+
+<section data-shape="col250" data-theme="promise" aria-label="After the rebate">
+  <p class="label rv">The number · 2 of 3</p>
+  <p class="big rv"><span class="tilt">£250M</span></p>
+  <p class="lead rv">After the rebate, the UK paid about £250 million a week.
+    <span class="cite">(Full Fact, 2019)</span></p>
+</section>
+
+<section data-shape="col180" data-theme="promise" aria-label="The net payment">
+  <p class="label rv">The number · 3 of 3</p>
+  <p class="big long rv"><span class="tilt">£170–190M</span></p>
+  <p class="lead rv">The net payment: what was left after EU money came back to the UK.
+    <span class="cite">(O’Leary, 2018)</span></p>
+</section>
+
+<section data-shape="cloud" data-theme="promise" aria-label="What the statistics authority said">
+  <p class="label rv">UK Statistics Authority</p>
+  <blockquote class="rv"><h2><span class="tilt">A clear <span class="acc">misuse</span> of official statistics</span></h2></blockquote>
+  <p class="lead rv">The figure confused gross and net contributions.
+    <span class="cite">(Norgrove, 2017)</span></p>
+</section>
+
+<section data-shape="cross" data-theme="promise" aria-label="Verdict">
+  <p class="label rv">Was the promise kept?</p>
+  <p class="rv" style="opacity:1;transform:none"><span class="stamp">Broken</span></p>
+  <p class="lead rv">In 2018 the NHS was promised £20.5 billion more by 2023/24. But there was no Brexit dividend: the money had to come from taxes, borrowing or cuts.
+    <span class="cite">(Milne, 2018; O’Leary, 2018)</span></p>
+</section>
+
+<section data-shape="tunnel" data-theme="machine" aria-label="One billion adverts">
+  <p class="label rv">The machine</p>
+  <p class="big long rv"><span class="tilt" data-count="1000000000">1,000,000,000</span></p>
+  <p class="lead rv">targeted digital adverts in ten weeks, mostly on Facebook. Many versions were tested, and the weak ones were dropped.</p>
+  <p class="lead rv" style="color:var(--muted)">This is the campaign’s own claim.
+    <span class="cite">(Cummings, 2016)</span></p>
+</section>
+
+<section data-shape="sphere" data-theme="machine" aria-label="Who made the ads">
+  <p class="label rv">Who built them</p>
+  <p class="big rv"><span class="tilt" data-count="2529">2,529</span></p>
+  <p class="lead rv">Facebook ads were created for Vote Leave by one data company, AggregateIQ.
+    <span class="cite">(ICO, 2018)</span></p>
+  <p class="lead rv" style="color:var(--muted)">Every dot on this page is one of them.</p>
+</section>
+
+<section data-shape="wall" data-theme="machine" aria-label="The main topic">
+  <p class="label rv">The message</p>
+  <p class="big rv"><span class="tilt"><span data-count="45">45</span>%</span></p>
+  <p class="lead rv">of Vote Leave’s Facebook ads were about <span class="acc">immigration</span>.
+    <span class="cite">(Gibbon, 2018)</span></p>
+</section>
+
+<section data-shape="clusters" data-theme="machine" aria-label="Targeting">
+  <p class="label rv">Different voters, different fears</p>
+  <h2 class="rv"><span class="tilt">One ad. One <span class="acc">audience.</span></span></h2>
+  <div class="cards rv">
+    <article class="card">
+      <h3>“Back of the queue”</h3>
+      <p>An ad with Barack Obama’s trade warning was heavily targeted at older voters. It reached up to 25% of women over 65.</p>
+      <span class="cite">(BBC News, 2018)</span>
+    </article>
+    <article class="card">
+      <h3>Turkey</h3>
+      <p>Another ad suggested that Turkey would soon join the EU, and that the UK would be swamped with immigrants.</p>
+      <span class="cite">(Cadwalladr &amp; Helm, 2018)</span>
+    </article>
+  </div>
+</section>
+
+<section data-shape="sphere" data-theme="machine" aria-label="Conclusion">
+  <p class="label rv">What my research shows</p>
+  <h2 class="rv" style="max-width:15ch"><span class="tilt">If nobody else sees the ad, <span class="acc">nobody checks it.</span></span></h2>
+  <p class="lead rv">Targeted ads can sell a false number to millions of voters.</p>
+</section>
+
+<section class="sources" data-shape="cloud" data-theme="machine" aria-label="Sources">
+  <p class="label rv">Sources</p>
+  <ol class="rv">
+    <li>BBC News. (2018, July 26). <i>Vote Leave’s targeted Brexit ads released by Facebook</i>. <a href="https://www.bbc.co.uk/news/uk-politics-44966969">https://www.bbc.co.uk/news/uk-politics-44966969</a></li>
+    <li>Cadwalladr, C., &amp; Helm, T. (2018, July 28). Anger over use of Brexit ads in aftermath of Jo Cox murder. <i>The Guardian</i>. <a href="https://www.theguardian.com/politics/2018/jul/28/anger-brexit-ads-after-jo-cox-murder-beleave-vote-leave">https://www.theguardian.com/politics/2018/jul/28/anger-brexit-ads-after-jo-cox-murder-beleave-vote-leave</a></li>
+    <li>Cummings, D. (2016, October 29). <i>On the referendum #20: The campaign, physics and data science</i>. Dominic Cummings’s Blog. <a href="https://dominiccummings.com/2016/10/29/on-the-referendum-20-the-campaign-physics-and-data-science-vote-leaves-voter-intention-collection-system-vics-now-available-for-all/">https://dominiccummings.com/2016/10/29/on-the-referendum-20-…</a></li>
+    <li>Full Fact. (2019, July 8). <i>The UK’s EU membership fee</i>. <a href="https://fullfact.org/europe/our-eu-membership-fee-55-million/">https://fullfact.org/europe/our-eu-membership-fee-55-million/</a></li>
+    <li>Gibbon, G. (2018, July 26). <i>45 per cent of Vote Leave Facebook ads were on immigration</i>. Channel 4 News. <a href="https://www.channel4.com/news/by/gary-gibbon/blogs/45-per-cent-of-vote-leave-facebook-ads-were-on-immigration">https://www.channel4.com/news/by/gary-gibbon/blogs/45-per-cent-of-vote-leave-facebook-ads-were-on-immigration</a></li>
+    <li>Information Commissioner’s Office. (2018, November 6). <i>Investigation into the use of data analytics in political campaigns: A report to Parliament</i>. <a href="https://ico.org.uk/media2/migrated/2260271/investigation-into-the-use-of-data-analytics-in-political-campaigns-final-20181105.pdf">https://ico.org.uk/media2/migrated/2260271/…final-20181105.pdf</a></li>
+    <li>Milne, C. (2018, June 18). <i>Who’s paying £20 billion for the NHS?</i> Full Fact. <a href="https://fullfact.org/health/whos-paying-20-billion-nhs/">https://fullfact.org/health/whos-paying-20-billion-nhs/</a></li>
+    <li>Norgrove, D. (2017, September 17). <i>Letter from Sir David Norgrove to Foreign Secretary</i>. UK Statistics Authority. <a href="https://uksa.statisticsauthority.gov.uk/wp-content/uploads/sites/2/2017/09/Letter-from-Sir-David-Norgrove-to-Foreign-Secretary.pdf">https://uksa.statisticsauthority.gov.uk/…/Letter-from-Sir-David-Norgrove-to-Foreign-Secretary.pdf</a></li>
+    <li>O’Leary, J. (2018, June 18). <i>Does the ‘Brexit dividend’ exist?</i> Full Fact. <a href="https://fullfact.org/europe/does-brexit-dividend-exist/">https://fullfact.org/europe/does-brexit-dividend-exist/</a></li>
+  </ol>
+  <p class="rv"><a class="back" href="../">← Back to the team</a></p>
+</section>
+
 </main>
+
+<script>
+(function(){
+  "use strict";
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
+  var root = document.documentElement, body = document.body;
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+
+  /* ---------- slide chrome ---------- */
+  var dots = document.getElementById("dots"), cur = document.getElementById("cur");
+  document.getElementById("tot").textContent = pad(sections.length);
+  sections.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("aria-label", "Slide " + (i + 1) + ": " + s.getAttribute("aria-label"));
+    b.addEventListener("click", function(){ s.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); });
+    dots.appendChild(b);
+  });
+  var active = -1;
+  function setActive(i){
+    if (i === active) return;
+    active = i;
+    cur.textContent = pad(i + 1);
+    body.dataset.theme = sections[i].dataset.theme;
+    Array.prototype.forEach.call(dots.children, function(d, k){
+      d.setAttribute("aria-current", k === i ? "true" : "false");
+    });
+    setShape(sections[i].dataset.shape);
+  }
+
+  /* ---------- counters ---------- */
+  function runCount(el){
+    if (el._done) return; el._done = true;
+    var to = +el.dataset.count;
+    if (reduce) { el.textContent = to.toLocaleString("en-GB"); return; }
+    var t0 = performance.now(), dur = 1500;
+    (function step(now){
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = Math.round(to * e).toLocaleString("en-GB");
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (!en.isIntersecting) return;
+      en.target.classList.add("on");
+      Array.prototype.forEach.call(en.target.querySelectorAll("[data-count]"), runCount);
+    });
+  }, {threshold: 0.3});
+  sections.forEach(function(s){ io.observe(s); });
+
+  var bar = document.getElementById("bar");
+  function onScroll(){
+    var max = root.scrollHeight - innerHeight;
+    bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
+    var mid = scrollY + innerHeight / 2, best = 0;
+    for (var i = 0; i < sections.length; i++) if (sections[i].offsetTop <= mid) best = i;
+    setActive(best);
+  }
+  addEventListener("scroll", onScroll, {passive: true});
+  addEventListener("resize", onScroll);
+
+  /* ---------- pointer tilt ---------- */
+  var mx = 0, my = 0, smx = 0, smy = 0;
+  addEventListener("pointermove", function(e){
+    mx = e.clientX / innerWidth * 2 - 1;
+    my = e.clientY / innerHeight * 2 - 1;
+  }, {passive: true});
+  Array.prototype.forEach.call(document.querySelectorAll(".card"), function(c){
+    c.addEventListener("pointermove", function(e){
+      if (reduce) return;
+      var r = c.getBoundingClientRect();
+      var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = "rotateY(" + (x * 16) + "deg) rotateX(" + (-y * 14) + "deg) translateZ(14px)";
+    });
+    c.addEventListener("pointerleave", function(){ c.style.transform = ""; });
+  });
+
+  /* ---------- 3D particle field: 2,529 dots, one per ad ---------- */
+  var N = 2529, TAU = Math.PI * 2;
+  var seed = 350;
+  function rnd(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function gauss(){ return (rnd() + rnd() + rnd() + rnd() - 2) / 1.15; }
+
+  function make(fn, opt){
+    var t = new Float32Array(N * 3), a = new Uint8Array(N), o = [0, 0, 0, 0];
+    for (var i = 0; i < N; i++){ o[3] = 0; fn(i, o); t[i*3] = o[0]; t[i*3+1] = o[1]; t[i*3+2] = o[2]; a[i] = o[3]; }
+    return {t: t, a: a, spin: opt.spin, flow: !!opt.flow};
+  }
+  function column(h){
+    return make(function(i, o){
+      var u = i / N;
+      if (u < h){
+        var ang = i * 2.399963, r = .44;
+        o[0] = Math.cos(ang) * r; o[1] = 1.1 - u * 2.2; o[2] = Math.sin(ang) * r;
+      } else {
+        var a2 = rnd() * TAU, r2 = .55 + Math.sqrt(rnd()) * 1.15;
+        o[0] = Math.cos(a2) * r2; o[1] = 1.1 + rnd() * .05; o[2] = Math.sin(a2) * r2; o[3] = 1;
+      }
+    }, {spin: .35});
+  }
+  var shapes = {
+    sphere: make(function(i, o){
+      var y = 1 - (i + .5) / N * 2, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+      o[0] = Math.cos(a) * r; o[1] = y; o[2] = Math.sin(a) * r; o[3] = i % 9 === 0 ? 1 : 0;
+    }, {spin: .22}),
+    coin: make(function(i, o){
+      var rim = i % 3 === 0, a = rnd() * TAU, r = rim ? 1 : Math.sqrt(rnd()) * .97;
+      o[0] = Math.cos(a) * r; o[1] = Math.sin(a) * r; o[2] = rim ? (rnd() - .5) * .16 : (i % 2 ? .08 : -.08); o[3] = rim ? 1 : 0;
+    }, {spin: .7}),
+    col350: column(1),
+    col250: column(250 / 350),
+    col180: column(180 / 350),
+    cloud: make(function(i, o){
+      var a = rnd() * TAU, c = rnd() * 2 - 1, s = Math.sqrt(1 - c * c), r = .5 + Math.cbrt(rnd()) * 1.5;
+      o[0] = Math.cos(a) * s * r * 1.3; o[1] = c * r * .9; o[2] = Math.sin(a) * s * r; o[3] = i % 14 === 0 ? 1 : 0;
+    }, {spin: .08}),
+    cross: make(function(i, o){
+      var s = rnd() * 2 - 1, w = (rnd() - .5) * .2, d = i % 2 ? 1 : -1;
+      o[0] = s * .95 + w * d * -1; o[1] = s * .95 * d + w; o[2] = (rnd() - .5) * .2; o[3] = 1;
+    }, {spin: 0}),
+    tunnel: make(function(i, o){
+      o[0] = (rnd() * 2 - 1) * 2.6; o[1] = (rnd() * 2 - 1) * 1.7; o[2] = (rnd() * 2 - 1) * 3; o[3] = i % 5 === 0 ? 1 : 0;
+    }, {spin: 0, flow: true}),
+    wall: make(function(i, o){
+      var c = i % 53, r = (i / 53) | 0;
+      o[0] = (c / 52 - .5) * 3; o[1] = (r / 47 - .5) * 2.3; o[2] = 0;
+      o[3] = (Math.imul(i + 7, 2654435761) >>> 8) % 100 < 45 ? 1 : 0;
+    }, {spin: 0}),
+    clusters: make(function(i, o){
+      var k = i % 5, a = k / 5 * TAU + .4;
+      o[0] = Math.cos(a) * 1.05 + gauss() * .22; o[1] = (k % 2 ? .28 : -.28) + gauss() * .22; o[2] = Math.sin(a) * 1.05 + gauss() * .22;
+      o[3] = k === 0 ? 1 : 0;
+    }, {spin: .3})
+  };
+
+  var pos = new Float32Array(N * 3), ease = new Float32Array(N), shape = shapes.sphere, snap = true;
+  for (var i = 0; i < N; i++){
+    ease[i] = .035 + rnd() * .06;
+    pos[i*3] = (rnd() - .5) * 6; pos[i*3+1] = (rnd() - .5) * 6; pos[i*3+2] = (rnd() - .5) * 6;
+  }
+  function setShape(name){ shape = shapes[name] || shapes.sphere; if (reduce) snap = true; }
+
+  var cv = document.getElementById("field"), ctx = cv.getContext("2d");
+  var W = 0, H = 0, dpr = 1;
+  function resize(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  addEventListener("resize", resize); resize();
+
+  var ang = .6, flowAmt = 0, phase = 0, last = performance.now(), CAM = 3.4;
+  var sx = new Float32Array(N), sy = new Float32Array(N), ss = new Float32Array(N);
+  var RED = [255, 45, 45], BLUE = [47, 128, 255], acc = RED.slice();
+
+  function frame(now){
+    var dt = Math.min(.05, (now - last) / 1000); last = now;
+    smx += (mx - smx) * .06; smy += (my - smy) * .06;
+    if (!reduce){ root.style.setProperty("--mx", smx.toFixed(3)); root.style.setProperty("--my", smy.toFixed(3)); }
+
+    // rotation: spin freely, or settle face-on with a gentle sway
+    if (shape.spin && !reduce) ang += shape.spin * dt;
+    else { var home = Math.round(ang / TAU) * TAU; ang += (home - ang) * (reduce ? 1 : .05); }
+    var sway = reduce ? 0 : Math.sin(now / 2600) * .16;
+    var ry = ang + sway + smx * .35, rx = smy * .25 + (shape.spin ? .18 : 0);
+    var cy = Math.cos(ry), syn = Math.sin(ry), cx = Math.cos(rx), sxn = Math.sin(rx);
+
+    flowAmt += ((shape.flow && !reduce ? 1 : 0) - flowAmt) * .05;
+    phase = (phase + dt * 1.1) % 6;
+
+    var wide = W > 800;
+    var ox = wide ? W * .7 : W * .5, oy = H * .5;
+    var sc = Math.min(W, H) * (wide ? .3 : .34);
+    var target = body.dataset.theme === "machine" ? BLUE : RED;
+    for (var c = 0; c < 3; c++) acc[c] += (target[c] - acc[c]) * .06;
+
+    var t = shape.t, i3, x, y, z, k, zz, x1, z1, y1, z2, f;
+    for (var i = 0; i < N; i++){
+      i3 = i * 3; k = snap ? 1 : ease[i];
+      x = pos[i3]   += (t[i3]   - pos[i3])   * k;
+      y = pos[i3+1] += (t[i3+1] - pos[i3+1]) * k;
+      z = pos[i3+2] += (t[i3+2] - pos[i3+2]) * k;
+      if (flowAmt > .001){ zz = ((z - phase + 9) % 6) - 3; z += (zz - z) * flowAmt; }
+      x1 = x * cy + z * syn; z1 = z * cy - x * syn;
+      y1 = y * cx - z1 * sxn; z2 = z1 * cx + y * sxn;
+      f = z2 + CAM;
+      if (f < .35){ ss[i] = 0; continue; }
+      f = CAM / f;
+      sx[i] = ox + x1 * sc * f; sy[i] = oy + y1 * sc * f; ss[i] = Math.max(.6, 1.7 * f);
+    }
+    snap = false;
+
+    ctx.clearRect(0, 0, W, H);
+    var a = shape.a, s;
+    ctx.globalAlpha = wide ? .62 : .3;
+    ctx.fillStyle = "rgb(244,241,234)";
+    for (i = 0; i < N; i++){ s = ss[i]; if (s && !a[i]) ctx.fillRect(sx[i] - s / 2, sy[i] - s / 2, s, s); }
+    ctx.globalAlpha = wide ? 1 : .5;
+    ctx.fillStyle = "rgb(" + (acc[0] | 0) + "," + (acc[1] | 0) + "," + (acc[2] | 0) + ")";
+    for (i = 0; i < N; i++){ s = ss[i]; if (s && a[i]) ctx.fillRect(sx[i] - s * .65, sy[i] - s * .65, s * 1.3, s * 1.3); }
+
+    requestAnimationFrame(frame);
+  }
+
+  onScroll();
+  requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
