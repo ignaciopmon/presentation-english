@@ -3,20 +3,341 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Juan · Brexit: Promises and Machines</title>
-<link rel="stylesheet" href="../shared/base.css">
+<title>Kept vs Broken · Juan · Brexit: Promises and Machines</title>
 <style>
-main{min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:6vw;gap:2vh}
-h1{font-size:clamp(4rem,16vw,16rem);line-height:.85;text-transform:uppercase}
-.back{color:var(--accent)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --paper:#dcdcd0;--ink:#1d1d1b;--soft:#6d6d64;--rule:#b9b9ab;
+  --kept:#c99700;--kept-hi:#ffd84a;--broken:#e2336b;--broken-hi:#ff5a8e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --script:"Edwardian Script ITC","Monotype Corsiva","Brush Script MT","Apple Chancery",cursive;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html{background:var(--paper)}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+
+/* top nav */
+.nav{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;gap:40px;padding:12px 14px;font-weight:600;font-size:.92rem;color:#fff;mix-blend-mode:difference}
+.nav .brand{display:flex;gap:10px;letter-spacing:-.01em}
+.nav .brand span{opacity:.55}
+.nav .grow{flex:1}
+.nav a{text-decoration:none}
+.nav .pill{background:#fff;color:#000;border-radius:999px;padding:7px 14px}
+
+/* score HUD */
+.hud{position:fixed;left:50%;bottom:18px;transform:translate(-50%,140%);z-index:6;display:flex;align-items:center;gap:14px;background:rgba(29,29,27,.92);color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font-weight:700;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;transition:transform .5s cubic-bezier(.2,.9,.3,1);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.hud.show{transform:translate(-50%,0)}
+.hud .side{display:flex;align-items:center;gap:10px}
+.hud .score{font-family:var(--serif);font-size:1.7rem;font-weight:400;line-height:1;min-width:1ch;text-align:center}
+.hud .k{color:var(--kept-hi)} .hud .b{color:var(--broken-hi)}
+.hud .bar{width:clamp(50px,9vw,120px);height:6px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+.hud .bar i{display:block;height:100%;width:0;border-radius:9px;transition:width .6s cubic-bezier(.2,.9,.3,1)}
+.hud .bk i{background:var(--kept-hi);margin-left:auto}
+.hud .bk{display:flex}
+.hud .bb i{background:var(--broken-hi)}
+.hud .rnd{font-size:.7rem;opacity:.7;min-width:7.5em;text-align:center}
+.hud .score.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.6)}}
+
+/* chapter index (left, sticky) */
+.index{position:fixed;left:12px;bottom:56px;z-index:5;list-style:none;opacity:0;pointer-events:none;transition:opacity .5s}
+.index.show{opacity:1;pointer-events:auto}
+.index li a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:150px;text-decoration:none;font-weight:650;font-size:1.06rem;line-height:1.05;letter-spacing:-.02em;color:rgba(29,29,27,.38);transition:color .3s}
+.index li a small{font-family:var(--serif);font-weight:400;font-size:.72rem}
+.index li a .dots{flex:1;border-bottom:1px dotted currentColor;opacity:0;transform:translateY(-4px)}
+.index li a[aria-current="true"]{color:var(--ink)}
+.index li a[aria-current="true"] .dots{opacity:.6}
+.index li a:hover,.index li a:focus-visible{color:var(--ink)}
+
+/* hero */
+.hero{position:relative;min-height:108vh;display:grid;place-items:center;color:#fff;overflow:hidden;
+  background:
+    radial-gradient(60% 45% at 50% 30%,rgba(56,92,120,.75),transparent 70%),
+    radial-gradient(40% 60% at 12% 80%,rgba(27,48,30,.95),transparent 70%),
+    radial-gradient(40% 60% at 88% 75%,rgba(31,44,28,.95),transparent 70%),
+    radial-gradient(30% 25% at 30% 22%,rgba(160,140,150,.35),transparent 70%),
+    radial-gradient(30% 25% at 72% 18%,rgba(170,150,160,.3),transparent 70%),
+    linear-gradient(180deg,#22313d 0%,#1b2a25 55%,#101611 100%)}
+.hero::before{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.55;mix-blend-mode:overlay}
+.hero .box{position:relative;z-index:2;width:min(340px,80vw);border:1px solid rgba(255,255,255,.55);padding:26px 20px 22px;backdrop-filter:blur(2px)}
+.hero h1{font-weight:650;font-size:1.75rem;line-height:1;letter-spacing:-.03em}
+.hero h1 em{font-family:var(--script);font-weight:400;font-size:2.1em;line-height:.8;letter-spacing:0;display:inline-block;margin:.05em 0 -.05em}
+.hero .sub{margin-top:76px;font-family:var(--serif);font-size:1.05rem;line-height:1.1;letter-spacing:-.02em}
+.hero ol{list-style:none;margin-top:22px}
+.hero ol a{display:flex;justify-content:space-between;text-decoration:none;font-weight:650;font-size:1.06rem;line-height:1.05;letter-spacing:-.02em}
+.hero ol a small{font-family:var(--serif);font-weight:400;font-size:.72rem;opacity:.85}
+.hero ol a:hover{color:var(--kept-hi)}
+.hero .vs{position:absolute;z-index:2;bottom:16vh;left:0;right:0;display:flex;justify-content:space-between;padding:0 7vw;font-family:var(--serif);font-size:clamp(1rem,1.6vw,1.4rem);letter-spacing:.02em}
+.hero .vs b{font-family:var(--sans);font-weight:800;letter-spacing:.14em;font-size:.75em;display:block}
+.hero .vs .k b{color:var(--kept-hi)} .hero .vs .b{text-align:right} .hero .vs .b b{color:var(--broken-hi)}
+.torn{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:120px;z-index:2;display:block}
+
+/* content */
+main{position:relative}
+.inner{position:relative;z-index:2}
+.round,.text{padding:16vh 0 10vh 280px}
+.col{max-width:540px}
+.eyebrow{font-weight:700;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--soft)}
+.eyebrow b{color:var(--ink)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,4.6vw,4.4rem);line-height:.95;letter-spacing:-.035em;margin-top:18px}
+h2 .cap{font-family:var(--script);font-size:1.75em;line-height:0;letter-spacing:0;margin-right:-.04em;vertical-align:-.08em}
+.lead{margin-top:26px;font-family:var(--serif);font-size:clamp(1.2rem,1.7vw,1.55rem);line-height:1.12;letter-spacing:-.02em;max-width:24em}
+.lead strong{font-weight:400;box-shadow:inset 0 -.32em 0 rgba(201,151,0,.28)}
+.r-b .lead strong{box-shadow:inset 0 -.32em 0 rgba(226,51,107,.22)}
+
+.plate{position:relative;margin-top:34px;aspect-ratio:16/9;max-width:540px;overflow:hidden;display:grid;place-items:center;color:#fff;isolation:isolate}
+.plate::after{content:"";position:absolute;inset:0;background-image:var(--grain);opacity:.6;mix-blend-mode:overlay;z-index:-1}
+.plate.t1{background:radial-gradient(70% 90% at 30% 30%,#5d4b25,#1d1a10 75%)}
+.plate.t2{background:radial-gradient(70% 90% at 70% 40%,#4f6b3e,#16200f 75%)}
+.plate.t3{background:radial-gradient(70% 90% at 40% 60%,#6b3a36,#1c0f0e 75%)}
+.plate.t4{background:radial-gradient(70% 90% at 60% 30%,#33506b,#0d1620 75%)}
+.plate .stat{font-family:var(--serif);font-size:clamp(3.4rem,7vw,6.4rem);line-height:.9;letter-spacing:-.04em;text-align:center}
+.plate .stat small{display:block;margin-top:12px;font-family:var(--sans);font-size:.85rem;font-weight:600;letter-spacing:.02em;opacity:.85}
+.verdict{position:absolute;top:16px;right:16px;border-radius:999px;padding:8px 14px;font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#1d1d1b}
+.r-k .verdict{background:var(--kept-hi)} .r-b .verdict{background:var(--broken-hi);color:#fff}
+
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.meta h3{flex-basis:100%;font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.meta p{flex-basis:100%;font-weight:600;color:var(--soft);line-height:1.25;max-width:36em}
+.src{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--rule);padding:3px 7px;font-size:.78rem;font-weight:700;text-decoration:none;color:var(--ink)}
+.src::after{content:"↗";font-size:.8em;border:1px solid var(--rule);padding:0 3px}
+.src:hover,.src:focus-visible{border-color:var(--ink)}
+blockquote{margin-top:20px;font-family:var(--serif);font-style:italic;font-size:1.3rem;border-left:2px solid var(--broken);padding-left:14px}
+blockquote small{display:block;font-family:var(--sans);font-style:normal;font-size:.8rem;font-weight:600;color:var(--soft);margin-top:4px}
+
+/* final */
+.final{padding:18vh 0 12vh 280px}
+.final .scoreline{display:flex;align-items:baseline;gap:22px;font-family:var(--serif);font-size:clamp(6rem,15vw,13rem);line-height:.85;letter-spacing:-.05em;margin-top:10px}
+.final .scoreline .k{color:var(--kept)} .final .scoreline .b{color:var(--broken)}
+.final .scoreline i{font-family:var(--script);font-size:.45em;color:var(--soft)}
+.final .who{display:flex;gap:60px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;margin-top:12px}
+.final .who .k{color:var(--kept)} .final .who .b{color:var(--broken)}
+.tally{margin-top:36px;max-width:540px;border-top:1px solid var(--rule)}
+.tally li{list-style:none;display:flex;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--rule);font-weight:600}
+.tally li small{font-family:var(--serif);font-weight:400;color:var(--soft);width:2.2em}
+.tally li span{flex:1}
+.tally li b{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;border-radius:999px;padding:3px 9px}
+.tally li b.k{background:var(--kept-hi)} .tally li b.b{background:var(--broken-hi);color:#fff}
+
+.sources ol{list-style:none;margin-top:26px;display:grid;gap:12px;max-width:72ch}
+.sources li{font-family:var(--serif);font-size:1rem;line-height:1.4;padding-left:2.4em;text-indent:-2.4em;overflow-wrap:anywhere;color:#3c3c36}
+.sources .back{display:inline-flex;margin-top:40px;gap:10px;flex-wrap:wrap}
+.sources .back a{background:var(--ink);color:var(--paper);border-radius:999px;padding:9px 16px;text-decoration:none;font-weight:700;font-size:.9rem}
+
+@media (max-width:900px){
+  .round,.text,.final{padding:12vh 20px 46vh 20px}
+  .index{display:none}
+  .col{background:rgba(220,220,208,.88);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:16px;margin:0 -16px}
+  .hero .vs{bottom:10vh}
+  .nav{gap:14px;font-size:.8rem} .nav .brand{display:none}
+}
 </style>
 </head>
 <body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<nav class="nav">
+  <div class="brand">Juan · Los Frikys <span>Promise A4</span></div>
+  <div class="grow"></div>
+  <a href="promise.html">The promise &amp; the machine</a>
+  <a class="pill" href="../">The team</a>
+</nav>
+
+<div class="hud" aria-live="polite">
+  <div class="side"><span class="k">Kept</span><span class="bar bk"><i class="kbar"></i></span><span class="score k kscore">0</span></div>
+  <span class="rnd">Round 0 / 7</span>
+  <div class="side"><span class="score b bscore">0</span><span class="bar bb"><i class="bbar"></i></span><span class="b">Broken</span></div>
+</div>
+
+<ol class="index" aria-label="Rounds">
+  <li><a href="#r1"><span>VAT off?</span><span class="dots"></span><small>I</small></a></li>
+  <li><a href="#r2"><span>Savings</span><span class="dots"></span><small>II</small></a></li>
+  <li><a href="#r3"><span>All energy</span><span class="dots"></span><small>III</small></a></li>
+  <li><a href="#r4"><span>For good</span><span class="dots"></span><small>IV</small></a></li>
+  <li><a href="#r5"><span>Whole UK</span><span class="dots"></span><small>V</small></a></li>
+  <li><a href="#r6"><span>Brexit</span><span class="dots"></span><small>VI</small></a></li>
+  <li><a href="#r7"><span>On time</span><span class="dots"></span><small>VII</small></a></li>
+  <li><a href="#final"><span>Verdict</span><span class="dots"></span><small>✦</small></a></li>
+  <li><a href="#bonus"><span>Bonus</span><span class="dots"></span><small>+</small></a></li>
+</ol>
+
 <main>
-  <p class="small">05 / 05</p>
-  <h1>Juan</h1>
-  <p class="small">Page coming soon. Replace this file with your own page.</p>
-  <p class="small"><a class="back" href="../">← Back to the team</a></p>
+  <!-- HERO -->
+  <header class="hero" data-k="hero">
+    <div class="box inner">
+      <h1>Kept<br><em>vs</em><br>Broken</h1>
+      <p class="sub">Promise A4: energy bills.<br>Seven rounds. One winner.</p>
+      <ol>
+        <li><a href="#r1">VAT off?<small>I</small></a></li>
+        <li><a href="#r2">Savings<small>II</small></a></li>
+        <li><a href="#r3">All energy<small>III</small></a></li>
+        <li><a href="#r4">For good<small>IV</small></a></li>
+        <li><a href="#r5">Whole UK<small>V</small></a></li>
+        <li><a href="#r6">Brexit<small>VI</small></a></li>
+        <li><a href="#r7">On time<small>VII</small></a></li>
+      </ol>
+    </div>
+    <div class="vs inner" aria-hidden="true">
+      <div class="k"><b>In the gold corner</b>Kept</div>
+      <div class="b"><b>In the pink corner</b>Broken</div>
+    </div>
+    <svg class="torn" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path fill="#dcdcd0"/></svg>
+  </header>
+
+  <!-- THE PROMISE -->
+  <section class="text" data-k="intro">
+    <div class="col inner">
+      <p class="eyebrow">The promise on trial</p>
+      <h2><span class="cap">L</span>eave the EU, and VAT can come off your energy bills.</h2>
+      <p class="lead">In 2016, EU rules made it impossible. In 2026, Great Britain finally cut it. But was the promise really <strong>kept</strong>? Seven questions, seven rounds. Each round, one side scores.</p>
+    </div>
+  </section>
+
+  <!-- ROUNDS -->
+  <section class="round r-k" id="r1" data-k="r" data-win="k" data-name="VAT off?">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>I</b> · VAT off the bill?</p>
+      <h2><span class="cap">W</span>as VAT taken off?</h2>
+      <div class="plate t1"><span class="verdict">Kept ✓</span><div class="stat">0%<small>VAT on household electricity, Great Britain</small></div></div>
+      <div class="meta">
+        <h3>Yes, it came off</h3>
+        <p>VAT on household electricity in Great Britain is 0% from 1 October 2026.</p>
+        <a class="src" href="https://www.gov.uk/government/publications/revenue-and-customs-brief-10-2026-temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain" target="_blank" rel="noopener">HMRC, 2026</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="round r-k" id="r2" data-k="r" data-win="k" data-name="Savings">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>II</b> · Savings</p>
+      <h2><span class="cap">D</span>id families save money?</h2>
+      <div class="plate t2"><span class="verdict">Kept ✓</span><div class="stat">£45<small>saved per household, per year</small></div></div>
+      <div class="meta">
+        <h3>Yes, a little</h3>
+        <p>Announcing the cut on 21 July 2026, Prime Minister Andy Burnham said it would save the average household around £45 a year.</p>
+        <a class="src" href="https://www.euronews.com/my-europe/2026/07/21/uk-to-remove-5-tax-on-electricity-bills-as-burnham-holds-first-cabinet-meeting" target="_blank" rel="noopener">Ormiston, 2026 · Euronews</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="round r-b" id="r3" data-k="r" data-win="b" data-name="All energy">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>III</b> · All energy</p>
+      <h2><span class="cap">E</span>very energy bill?</h2>
+      <div class="plate t3"><span class="verdict">Broken ✕</span><div class="stat">Gas<small>still pays VAT, and so do other fuels</small></div></div>
+      <div class="meta">
+        <h3>No, only electricity</h3>
+        <p>The promise was about energy bills. The cut only covers household electricity: gas and other fuels still pay VAT.</p>
+        <a class="src" href="https://www.gov.uk/government/publications/revenue-and-customs-brief-10-2026-temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain" target="_blank" rel="noopener">HMRC, 2026</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="round r-b" id="r4" data-k="r" data-win="b" data-name="For good">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>IV</b> · For good</p>
+      <h2><span class="cap">F</span>orever?</h2>
+      <div class="plate t4"><span class="verdict">Broken ✕</span><div class="stat">6 months<small>1 Oct 2026 → 31 Mar 2027</small></div></div>
+      <div class="meta">
+        <h3>No, it is temporary</h3>
+        <p>The 0% rate is a temporary zero rate. It runs from 1 October 2026 to 31 March 2027.</p>
+        <a class="src" href="https://www.gov.uk/government/publications/revenue-and-customs-brief-10-2026-temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain" target="_blank" rel="noopener">HMRC, 2026</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="round r-b" id="r5" data-k="r" data-win="b" data-name="Whole UK">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>V</b> · Whole UK</p>
+      <h2><span class="cap">T</span>he whole country?</h2>
+      <div class="plate t3"><span class="verdict">Broken ✕</span><div class="stat">5%<small>still paid in Northern Ireland</small></div></div>
+      <div class="meta">
+        <h3>No, not Northern Ireland</h3>
+        <p>The new law keeps the reduced 5% rate on household electricity in Northern Ireland. Under the post-Brexit Windsor Framework, EU VAT rates still apply there.</p>
+        <a class="src" href="https://www.legislation.gov.uk/uksi/2026/987/made" target="_blank" rel="noopener">SI 2026/987</a>
+        <a class="src" href="https://www.itv.com/news/utv/2026-07-21/minister-lyons-slams-eu-rules-over-850-vat-cut" target="_blank" rel="noopener">ITV News, 2026</a>
+      </div>
+      <blockquote>“Nonsense rules”<small>NI minister Gordon Lyons on the £850m VAT cut</small></blockquote>
+    </div>
+  </section>
+
+  <section class="round r-k" id="r6" data-k="r" data-win="k" data-name="Brexit">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>VI</b> · Brexit</p>
+      <h2><span class="cap">D</span>id leaving make it possible?</h2>
+      <div class="plate t1"><span class="verdict">Kept ✓</span><div class="stat">5% → 0%<small>below the old EU floor</small></div></div>
+      <div class="meta">
+        <h3>Yes, this part was true</h3>
+        <p>In 2016, EU VAT rules did not allow rates below 5%, so the cut was impossible inside the EU. Northern Ireland, where EU VAT rates still apply, proves the point.</p>
+        <a class="src" href="https://fullfact.org/europe/what-could-happen-vat-and-energy-prices-if-we-leave-eu/" target="_blank" rel="noopener">Sippitt, 2016 · Full Fact</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="round r-b" id="r7" data-k="r" data-win="b" data-name="On time">
+    <div class="col inner">
+      <p class="eyebrow">Round <b>VII</b> · On time</p>
+      <h2><span class="cap">Q</span>uickly?</h2>
+      <div class="plate t4"><span class="verdict">Broken ✕</span><div class="stat">10 years<small>2016 promise → July 2026 announcement</small></div></div>
+      <div class="meta">
+        <h3>No, ten years later</h3>
+        <p>The promise was made before the 2016 vote. The cut was announced on 21 July 2026.</p>
+        <a class="src" href="https://www.euronews.com/my-europe/2026/07/21/uk-to-remove-5-tax-on-electricity-bills-as-burnham-holds-first-cabinet-meeting" target="_blank" rel="noopener">Ormiston, 2026 · Euronews</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="final" id="final" data-k="final">
+    <div class="col inner">
+      <p class="eyebrow">The verdict</p>
+      <div class="scoreline" aria-label="Kept 3, Broken 4"><span class="k">3</span><i>to</i><span class="b">4</span></div>
+      <div class="who"><span class="k">Kept</span><span class="b">Broken wins</span></div>
+      <p class="lead">VAT did come off, and Brexit made it possible. But <strong>only on electricity</strong>, only for six months, not in Northern Ireland, and ten years late.</p>
+      <ol class="tally"></ol>
+    </div>
+  </section>
+
+  <!-- BONUS -->
+  <section class="round r-b" id="bonus" data-k="bonus">
+    <div class="col inner">
+      <p class="eyebrow">Bonus round · Machine B4 · not counted</p>
+      <h2><span class="cap">D</span>id the machine play by the rules?</h2>
+      <div class="plate t3"><span class="verdict">Broken ✕</span><div class="stat">£120,000<small>fine for Leave.EU and Eldon Insurance</small></div></div>
+      <div class="meta">
+        <h3>No, they broke PECR</h3>
+        <p>Leave.EU and Eldon Insurance sent marketing emails without consent. The ICO fined them £120,000 in total and ordered audits of both firms.</p>
+        <a class="src" href="https://www.channel4.com/news/leave-eu-and-arron-banks-firm-fined-for-data-breaches" target="_blank" rel="noopener">Crick, 2019 · Channel 4 News</a>
+        <a class="src" href="https://www.theregister.com/offbeat/2019/02/01/uks-ico-slaps-120k-fines-on-arron-banks-insurance-biz-and-leaveeu-campaign/719916" target="_blank" rel="noopener">Hill, 2019 · The Register</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCES -->
+  <section class="text sources" data-k="src">
+    <div class="col inner" style="max-width:760px">
+      <p class="eyebrow">Sources · APA</p>
+      <h2><span class="cap">R</span>eferences</h2>
+      <ol>
+        <li>Crick, M. (2019, February 1). <i>Leave.EU and Arron Banks firm fined for data breaches</i>. Channel 4 News. https://www.channel4.com/news/leave-eu-and-arron-banks-firm-fined-for-data-breaches</li>
+        <li>Hill, R. (2019, February 1). <i>UK's ICO slaps £120k fines on Arron Banks' insurance biz and Leave.EU campaign</i>. The Register. https://www.theregister.com/offbeat/2019/02/01/uks-ico-slaps-120k-fines-on-arron-banks-insurance-biz-and-leaveeu-campaign/719916</li>
+        <li>HM Revenue &amp; Customs. (2026, September 8). <i>Temporary zero rate of VAT for domestic electricity in Great Britain</i> (Revenue and Customs Brief 10 (2026)). GOV.UK. https://www.gov.uk/government/publications/revenue-and-customs-brief-10-2026-temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain/temporary-zero-rate-of-vat-for-domestic-electricity-in-great-britain</li>
+        <li>ITV News. (2026, July 21). <i>‘Nonsense rules’: Minister Gordon Lyons slams £850m VAT cut that won't apply to Northern Ireland</i>. https://www.itv.com/news/utv/2026-07-21/minister-lyons-slams-eu-rules-over-850-vat-cut</li>
+        <li>Ormiston, S. (2026, July 21). <i>UK to remove 5% tax on electricity bills as Burnham holds first cabinet meeting</i>. Euronews. https://www.euronews.com/my-europe/2026/07/21/uk-to-remove-5-tax-on-electricity-bills-as-burnham-holds-first-cabinet-meeting</li>
+        <li>Sippitt, A. (2016, May 31). <i>What could happen to VAT and energy prices if we leave the EU?</i> Full Fact. https://fullfact.org/europe/what-could-happen-vat-and-energy-prices-if-we-leave-eu/</li>
+        <li><i>The Value Added Tax (Supplies of Domestic Electricity) Order 2026</i>, SI 2026/987. (2026). https://www.legislation.gov.uk/uksi/2026/987/made</li>
+      </ol>
+      <div class="back"><a href="promise.html">← The promise &amp; the machine</a><a href="../">← The team</a></div>
+    </div>
+  </section>
 </main>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/battle.js"></script>
 </body>
 </html>
