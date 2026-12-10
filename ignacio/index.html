@@ -16,90 +16,142 @@ html{scroll-snap-type:y mandatory;background:var(--ink)}
 body{font-family:var(--text);color:var(--cream);background:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
+img{display:block;max-width:100%}
 .snap{height:100vh;height:100svh;scroll-snap-align:start}
 
 /* ---------- the rotating deck ---------- */
 .stage{position:fixed;inset:0;perspective:1600px;overflow:hidden}
 .deck{position:absolute;inset:0;transform-style:preserve-3d}
-.face{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:9vh 7vw 8vh;backface-visibility:hidden;background:var(--bg);color:var(--fg);overflow:hidden;visibility:hidden;pointer-events:none}
-.face::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--shade,0);pointer-events:none}
-.t-red{--bg:var(--red);--fg:var(--cream);--hl:var(--yellow);--soft:rgba(243,237,226,.75);--card:#b80f14;--cardfg:var(--cream)}
-.t-ink{--bg:var(--ink);--fg:var(--cream);--hl:var(--yellow);--soft:rgba(243,237,226,.62);--card:#1a1a1f;--cardfg:var(--cream)}
-.t-blue{--bg:var(--blue);--fg:var(--cream);--hl:var(--yellow);--soft:rgba(243,237,226,.8);--card:#0f37cf;--cardfg:var(--cream)}
-.t-cream{--bg:var(--cream);--fg:var(--ink);--hl:var(--red);--soft:rgba(12,12,14,.62);--card:var(--ink);--cardfg:var(--cream)}
+.face{position:absolute;inset:0;backface-visibility:hidden;background:var(--bg);color:var(--fg);overflow:hidden;overflow:clip;visibility:hidden;pointer-events:none}
+.face::after{content:"";position:absolute;inset:0;z-index:9;background:#000;opacity:var(--shade,0);pointer-events:none}
+.t-red{--bg:var(--red);--fg:var(--cream);--hl:var(--yellow);--soft:rgba(243,237,226,.78);--card:#a50d12;--cardfg:var(--cream)}
+.t-ink{--bg:var(--ink);--fg:var(--cream);--hl:var(--yellow);--soft:rgba(243,237,226,.64);--card:#1c1c22;--cardfg:var(--cream)}
+.t-blue{--bg:var(--blue);--fg:var(--cream);--hl:var(--yellow);--soft:rgba(243,237,226,.82);--card:#0f37cf;--cardfg:var(--cream)}
+.t-cream{--bg:var(--cream);--fg:var(--ink);--hl:var(--red);--soft:rgba(12,12,14,.64);--card:var(--ink);--cardfg:var(--cream)}
 
-.kicker{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);margin-bottom:2vh}
-h1,h2,.num{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.88}
-h1{font-size:min(19vw,31vh)}
-h2{font-size:clamp(2.4rem,6.6vw,6.4rem);max-width:16ch}
-.num{font-size:clamp(3.6rem,12vw,11rem)}
-.lead{font-size:clamp(1rem,1.45vw,1.35rem);line-height:1.45;max-width:38ch;margin-top:2.4vh}
+/* layers: photo (back) · ghost type (middle) · content (front) */
+.ph{position:absolute;inset:-5%;z-index:0;transform:translate3d(calc(var(--mx)*-26px),calc(var(--my)*-18px),0)}
+.ph i{position:absolute;inset:0;background:var(--img) center/cover no-repeat;filter:grayscale(1) contrast(1.25);mix-blend-mode:multiply;opacity:.55;transform:scale(1.02)}
+.t-ink .ph i{mix-blend-mode:screen;opacity:.2}
+.t-ink .ph::after{background:linear-gradient(90deg,var(--bg) 30%,transparent 110%)}
+.in .ph i{animation:kenburns 16s ease-out forwards}
+@keyframes kenburns{to{transform:scale(1.14) translate(-1.5%,-1%)}}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bg) 8%,transparent 75%)}
+.ghost{position:absolute;z-index:1;right:-2vw;bottom:-7vh;font-family:var(--display);font-size:min(46vw,78vh);line-height:.8;color:transparent;-webkit-text-stroke:2px var(--fg);opacity:.13;white-space:nowrap;pointer-events:none;user-select:none;transform:translate3d(calc(var(--mx)*-46px),calc(var(--my)*-30px),0)}
+.c{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;padding:12vh 7vw 11vh;transform:translate3d(calc(var(--mx)*8px),calc(var(--my)*6px),0)}
+
+.kicker{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);margin-bottom:2vh;display:flex;gap:.9em;align-items:center}
+.kicker b{font-family:var(--display);font-weight:400;font-size:1.25rem;letter-spacing:.04em;color:var(--bg);background:var(--fg);padding:.16em .42em .08em}
+h1,h2,.num{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.9}
+h1{font-size:min(15vw,27vh)}
+h2{font-size:clamp(2.2rem,5.8vw,5.6rem);max-width:16ch}
+.num{font-size:clamp(3.4rem,11vw,10rem)}
+.lead{font-size:clamp(1rem,1.4vw,1.3rem);line-height:1.45;max-width:38ch;margin-top:2.2vh}
 .soft{color:var(--soft)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center}
 .tilt{display:inline-block;transform:rotateY(calc(var(--mx)*8deg)) rotateX(calc(var(--my)*-6deg));transform-style:preserve-3d}
-.extrude{text-shadow:1px 1px 0 #7d0a0e,2px 2px 0 #7d0a0e,3px 3px 0 #7d0a0e,4px 4px 0 #7d0a0e,5px 5px 0 #7d0a0e,6px 6px 0 #7d0a0e,7px 7px 0 #7d0a0e,8px 8px 0 #7d0a0e,9px 9px 0 #7d0a0e,10px 10px 0 #7d0a0e,11px 11px 0 #7d0a0e,12px 12px 0 #7d0a0e,22px 26px 30px rgba(0,0,0,.35)}
+.extrude{text-shadow:1px 1px 0 #7d0a0e,2px 2px 0 #7d0a0e,3px 3px 0 #7d0a0e,4px 4px 0 #7d0a0e,5px 5px 0 #7d0a0e,6px 6px 0 #7d0a0e,7px 7px 0 #7d0a0e,8px 8px 0 #7d0a0e,9px 9px 0 #7d0a0e,10px 10px 0 #7d0a0e,20px 24px 30px rgba(0,0,0,.4)}
+
+/* ---------- editor-style motion ---------- */
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.06em .02em .1em;margin:-.06em -.02em -.1em}
+.w > span{display:inline-block;transform:translateY(112%) rotate(7deg)}
+.in .w > span{transform:none;transition:transform .8s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--i)*55ms + .12s)}
+.fx{opacity:0;transform:translateY(26px)}
+.in .fx{opacity:1;transform:none;transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,.5s)}
+.mk{background:linear-gradient(var(--hl),var(--hl)) no-repeat 0 100%/0% .13em;padding-bottom:.12em}
+.in .mk{background-size:100% .13em;transition:background-size .7s cubic-bezier(.7,0,.2,1) 1s}
+.in .gl,.gl.hit{animation:glitch .62s steps(1) both}
+@keyframes glitch{
+  0%{transform:translate(-10px,0) skewX(-12deg);clip-path:inset(0 0 62% 0);text-shadow:-.07em 0 #00e5ff,.07em 0 #ff2bd6;opacity:1}
+  14%{transform:translate(12px,0) skewX(9deg);clip-path:inset(48% 0 12% 0);text-shadow:.07em 0 #00e5ff,-.07em 0 #ff2bd6}
+  28%{transform:translate(-6px,0);clip-path:inset(18% 0 40% 0);text-shadow:-.05em 0 #00e5ff,.05em 0 #ff2bd6}
+  42%{transform:translate(5px,0) skewX(-4deg);clip-path:inset(70% 0 0 0);text-shadow:.04em 0 #00e5ff,-.04em 0 #ff2bd6}
+  56%{transform:none;clip-path:inset(0);text-shadow:-.03em 0 #00e5ff,.03em 0 #ff2bd6}
+  70%{transform:translate(-3px,0);clip-path:inset(30% 0 30% 0)}
+  84%,100%{transform:none;clip-path:inset(0)}
+}
+.grain{position:fixed;inset:-60px;z-index:15;pointer-events:none;opacity:.16;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+@keyframes grain{25%{transform:translate(-22px,14px)}50%{transform:translate(18px,-26px)}75%{transform:translate(-30px,-12px)}}
+.vig{position:fixed;inset:0;z-index:14;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.34) 100%)}
 
 /* anything you can open looks like this */
 .open{display:inline;border-bottom:.09em dashed var(--hl);color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;line-height:inherit;padding:0 .04em;transition:background .2s,color .2s}
-.open::after{content:"+";display:inline-block;font-family:var(--text);font-weight:700;font-size:.34em;vertical-align:top;margin-left:.15em;color:var(--hl);transition:color .2s}
+.open::after{content:"+";display:inline-block;font-family:var(--text);font-weight:700;font-size:.34em;vertical-align:top;margin-left:.15em;color:var(--hl)}
 .open:hover,.open:focus-visible{background:var(--hl);color:var(--ink);outline:none}
 .open:hover::after,.open:focus-visible::after{color:var(--ink)}
 .cite{font-size:.8rem;letter-spacing:.04em;border-bottom:1px dashed var(--hl);color:var(--soft);padding:0;margin-top:1.2vh;display:inline-block}
 .cite:hover,.cite:focus-visible{color:var(--fg);outline:none;border-bottom-style:solid}
-.btn{display:inline-block;font-family:var(--display);text-transform:uppercase;font-size:clamp(1.05rem,1.7vw,1.6rem);letter-spacing:.02em;padding:.5em .9em .42em;border:3px solid var(--fg);color:var(--fg);text-decoration:none;transition:background .2s,color .2s,transform .2s}
+.btn{display:inline-block;font-family:var(--display);text-transform:uppercase;font-size:clamp(1rem,1.5vw,1.45rem);letter-spacing:.02em;padding:.5em .9em .42em;border:3px solid var(--fg);color:var(--fg);text-decoration:none;transition:background .2s,color .2s,transform .2s}
 .btn:hover,.btn:focus-visible{background:var(--fg);color:var(--bg);outline:none;transform:translateY(-3px)}
 .btn.solid{background:var(--hl);border-color:var(--hl);color:var(--ink)}
+.t-cream .btn.solid{color:var(--cream)}
 .btn.solid:hover,.btn.solid:focus-visible{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:3.4vh}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:3vh}
 
-/* ---------- chrome ---------- */
-.home,.evbtn,.count,.dots{position:fixed;z-index:20;mix-blend-mode:difference;color:#fff}
+/* ---------- chrome: an editing timeline ---------- */
+.home,.evbtn,.tl{position:fixed;z-index:20;mix-blend-mode:difference;color:#fff}
 .home{top:20px;left:7vw;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none}
 .evbtn{top:14px;right:7vw;font-family:var(--display);text-transform:uppercase;font-size:1rem;letter-spacing:.06em;border:2px solid #fff;padding:.35em .7em .28em}
 .evbtn:hover,.evbtn:focus-visible{background:#fff;color:#000;outline:none}
-.count{bottom:18px;left:7vw;font-family:var(--display);font-size:1.1rem;letter-spacing:.06em}
-.dots{right:14px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px}
-.dots button{width:22px;height:20px;display:grid;place-items:center}
-.dots button::before{content:"";width:6px;height:6px;background:#fff;opacity:.45;transition:transform .3s,opacity .3s}
-.dots button[aria-current="true"]::before{opacity:1;transform:scale(2) rotate(45deg)}
-.dots button:focus-visible{outline:2px solid #fff}
+.tl{left:7vw;right:7vw;bottom:14px;display:flex;gap:5px}
+.tl button{flex:1;min-width:0;text-align:left;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:9px 0 4px;border-top:3px solid rgba(255,255,255,.3);opacity:.55;white-space:nowrap;overflow:hidden;text-overflow:clip;transition:opacity .3s,border-color .3s}
+.tl button:hover{opacity:1}
+.tl button[aria-current="true"]{border-top-color:#fff;opacity:1}
+.tl button.done{border-top-color:rgba(255,255,255,.75)}
+.tl button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* ---------- 0 · cover ---------- */
+.ballot{position:absolute;z-index:1;right:5vw;top:64%;width:min(30vw,430px);transform:translateY(-50%) rotateY(calc(-18deg + var(--mx)*12deg)) rotateX(calc(8deg + var(--my)*-9deg)) rotateZ(4deg);box-shadow:0 40px 70px rgba(0,0,0,.45);transition:opacity .6s .4s;opacity:0}
+.in .ballot{opacity:1}
+.ballot img{width:100%}
+.ballot span{position:absolute;right:7.6%;bottom:6.5%;width:8.4%;aspect-ratio:1;font-family:var(--display);color:var(--red);font-size:min(4.6vw,62px);line-height:.8;display:grid;place-items:center;transform:scale(3);opacity:0}
+.in .ballot span{transform:scale(1);opacity:1;transition:transform .3s cubic-bezier(.2,1.6,.3,1) 1.5s,opacity .1s 1.5s}
 
 /* ---------- 1 · the bus ---------- */
-.bus{background:var(--red);color:var(--cream);padding:5vh 4vw 4.4vh;border-radius:26px 26px 10px 10px;box-shadow:0 30px 0 -18px rgba(12,12,14,.25),0 40px 60px rgba(12,12,14,.25);--hl:var(--yellow);transform:rotateY(calc(var(--mx)*5deg)) rotateX(calc(var(--my)*-4deg));transform-style:preserve-3d;max-width:1100px;position:relative}
-.bus p{font-family:var(--display);text-transform:uppercase;font-size:clamp(2rem,6.2vw,6rem);line-height:.95;transform:translateZ(40px)}
-.bus p + p{font-size:clamp(1.3rem,3.6vw,3.5rem);margin-top:1.6vh;opacity:.96}
-.bus::before,.bus::after{content:"";position:absolute;bottom:-34px;width:68px;height:68px;border-radius:50%;background:var(--ink);border:10px solid #3a3a40}
+.bus{background:var(--red);color:var(--cream);padding:4vh 2.6vw 3.4vh;border-radius:22px 22px 8px 8px;box-shadow:0 26px 0 -16px rgba(12,12,14,.25),0 36px 50px rgba(12,12,14,.25);--hl:var(--yellow);transform:rotateY(calc(var(--mx)*6deg)) rotateX(calc(var(--my)*-5deg));transform-style:preserve-3d;position:relative}
+.bus p{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.7rem,4.1vw,4.2rem);line-height:.96;transform:translateZ(40px)}
+.bus p + p{font-size:clamp(1.15rem,2.5vw,2.5rem);margin-top:1.4vh}
+.bus::before,.bus::after{content:"";position:absolute;bottom:-28px;width:56px;height:56px;border-radius:50%;background:var(--ink);border:9px solid #3a3a40}
 .bus::before{left:12%}.bus::after{right:12%}
+.shot{position:relative;transform:rotateY(calc(-8deg + var(--mx)*8deg)) rotateX(calc(var(--my)*-6deg)) rotateZ(2deg);box-shadow:0 30px 50px rgba(12,12,14,.3);border:8px solid #fff;background:#fff}
+.shot img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.shot figcaption{position:absolute;left:-14px;bottom:18px;background:var(--ink);color:var(--cream);font-size:.78rem;line-height:1.35;padding:8px 12px;max-width:86%;border-left:5px solid var(--yellow)}
+.shot figcaption b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.05rem;letter-spacing:.03em}
 
 /* ---------- 2 · take the number apart ---------- */
 .seg{display:inline-flex;border:3px solid var(--fg);margin-top:3vh}
 .seg button{font-family:var(--display);text-transform:uppercase;font-size:clamp(.8rem,1.05vw,1.15rem);padding:.6em .8em .5em;border-right:3px solid var(--fg);white-space:nowrap}
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--hl);color:var(--ink)}
+.t-cream .seg button[aria-pressed="true"]{color:var(--cream)}
 .seg button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
 .isoWrap{display:grid;place-items:center;min-height:46vh;perspective:1400px}
-.iso{--s:clamp(22px,3.2vw,46px);--bh:clamp(16px,2.2vw,30px);display:grid;grid-template-columns:repeat(7,var(--s));gap:calc(var(--s)*.16);transform:rotateX(56deg) rotateZ(-38deg);transform-style:preserve-3d}
-.blk{width:var(--s);height:var(--s);background:var(--c);position:relative;transform:translateZ(var(--bh));transform-style:preserve-3d;transition:transform .8s cubic-bezier(.5,-.3,.8,.5),opacity .6s .15s}
+.iso{--s:clamp(22px,3.2vw,46px);--bh:clamp(16px,2.2vw,30px);display:grid;grid-template-columns:repeat(7,var(--s));gap:calc(var(--s)*.16);transform:rotateX(calc(56deg + var(--my)*-6deg)) rotateZ(calc(-38deg + var(--mx)*10deg));transform-style:preserve-3d}
+.blk{width:var(--s);height:var(--s);background:var(--c);position:relative;transform:translateZ(var(--bh));transform-style:preserve-3d;transition:transform .8s cubic-bezier(.5,-.3,.8,.5),opacity .6s .15s;cursor:pointer}
+.blk:hover{transform:translateZ(calc(var(--bh) + 14px))}
 .blk::before{content:"";position:absolute;left:0;top:100%;width:100%;height:var(--bh);background:var(--c);filter:brightness(.62);transform-origin:top;transform:rotateX(-90deg)}
 .blk::after{content:"";position:absolute;left:100%;top:0;width:var(--bh);height:100%;background:var(--c);filter:brightness(.8);transform-origin:left;transform:rotateY(90deg)}
-.blk.gone{transform:translateZ(calc(var(--bh) + 420px)) rotateX(40deg);opacity:0}
+.blk.gone{transform:translateZ(calc(var(--bh) + 420px)) rotateX(40deg);opacity:0;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:2vh;font-size:.82rem;color:var(--soft)}
 .legend i{display:inline-block;width:.8em;height:.8em;margin-right:.45em;vertical-align:-.05em}
+.tip{margin-top:1vh;font-size:.82rem;min-height:1.3em;color:var(--hl)}
 
 /* ---------- flip cards ---------- */
 .flips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:4vh;max-width:1050px;perspective:1600px}
-.flip{position:relative;height:clamp(210px,34vh,320px);text-align:left;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.4,1)}
+.flip{position:relative;height:clamp(200px,32vh,300px);text-align:left;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.3,.4,1)}
 .flip[aria-pressed="true"]{transform:rotateY(180deg)}
 .flip > span{position:absolute;inset:0;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .flip .f{background:var(--card);color:var(--cardfg)}
-.flip .b{background:var(--hl);color:var(--ink);transform:rotateY(180deg)}
-.t-cream .flip .b{color:var(--cream)}
+.flip .b{background:var(--hl);color:var(--cream);transform:rotateY(180deg)}
 .flip:focus-visible{outline:4px solid var(--fg);outline-offset:4px}
-.flip small{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;opacity:.8}
+.flip small{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
 .flip strong{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(1.5rem,2.9vw,2.9rem);line-height:.95;display:block}
 .flip em{font-style:normal;font-size:.95rem;line-height:1.4;display:block}
 .flip .tap{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
 .flip .src{font-size:.78rem;border-bottom:1px dashed currentColor;align-self:flex-start;cursor:pointer}
+.line{display:flex;align-items:center;gap:14px;margin-top:3.4vh;max-width:1050px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--soft)}
+.line i{flex:1;height:3px;background:var(--fg);opacity:.25;position:relative}
+.line u{position:relative;text-decoration:none;background:var(--red);color:var(--cream);padding:3px 8px;margin:0 -40% 0 0;left:-62%;white-space:nowrap}
 
 /* ---------- 4 · verdict ---------- */
 .verdicts{display:flex;flex-wrap:wrap;gap:12px;margin-top:4vh}
@@ -110,22 +162,26 @@ h2{font-size:clamp(2.4rem,6.6vw,6.4rem);max-width:16ch}
 .result.show .stamp{transform:rotate(-7deg) scale(1);opacity:1;transition:transform .5s cubic-bezier(.2,1.5,.3,1),opacity .2s}
 .result p{font-size:clamp(.95rem,1.3vw,1.2rem);line-height:1.45;max-width:40ch}
 .result p b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.3em;margin-bottom:.4em}
+.shake{animation:shake .45s .45s}
+@keyframes shake{20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-6px,-4px)}80%{transform:translate(4px,5px)}}
 
 /* ---------- 5 · A/B test ---------- */
-.lab{display:grid;gap:7px;width:100%}
+.lab{display:grid;gap:7px;width:100%;background:rgba(12,12,14,.35);padding:18px 18px 14px;border-top:4px solid var(--yellow)}
+.lab h3{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:400;color:var(--soft);margin-bottom:4px}
 .v{display:grid;grid-template-columns:3.2em 1fr 6.5em;gap:10px;align-items:center;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;height:26px;transition:opacity .5s,transform .6s cubic-bezier(.5,0,.8,.4),height .5s .3s,margin .5s .3s}
-.v .track{height:100%;background:rgba(0,0,0,.22);position:relative;overflow:hidden}
+.v .track{height:100%;background:rgba(0,0,0,.3);position:relative;overflow:hidden}
 .v .fill{position:absolute;inset:0;background:var(--cream);transform-origin:0 50%;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.8,.2,1),background .4s}
-.v.out{opacity:.0;transform:translateX(40px) rotateX(70deg);height:0;margin-top:-7px}
+.v.out{opacity:0;transform:translateX(40px) rotateX(70deg);height:0;margin-top:-7px}
 .v.win .fill{background:var(--yellow)}
 .v .st{color:var(--soft);white-space:nowrap}
 .v.win .st{color:var(--yellow)}
-.labnote{font-size:.78rem;color:var(--soft);margin-top:1.6vh;min-height:2.6em}
+.labnote{font-size:.8rem;color:var(--fg);margin-top:8px;min-height:3.6em;line-height:1.4}
 
 /* ---------- 6 · the ad wall ---------- */
 .wallWrap{display:grid;place-items:center;perspective:1300px;min-height:48vh}
-.wall{--t:clamp(15px,2.3vw,34px);display:grid;grid-template-columns:repeat(10,var(--t));gap:calc(var(--t)*.2);transform:rotateX(48deg) rotateZ(-24deg);transform-style:preserve-3d}
-.tile{width:var(--t);height:var(--t);background:#2b2b31;transition:transform .55s cubic-bezier(.3,1.5,.4,1),background .3s,opacity .3s}
+.wall{--t:clamp(15px,2.3vw,34px);display:grid;grid-template-columns:repeat(10,var(--t));gap:calc(var(--t)*.2);transform:rotateX(calc(48deg + var(--my)*-8deg)) rotateZ(calc(-24deg + var(--mx)*12deg));transform-style:preserve-3d}
+.tile{width:var(--t);height:var(--t);background:#2b2b31;transition:transform .55s cubic-bezier(.3,1.5,.4,1),background .3s,opacity .3s;cursor:pointer}
+.tile:hover{background:var(--c)}
 .wall.sel .tile{opacity:.35}
 .wall.sel .tile.hit{opacity:1;background:var(--c);transform:translateZ(calc(var(--t)*1.5))}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:3vh}
@@ -134,7 +190,38 @@ h2{font-size:clamp(2.4rem,6.6vw,6.4rem);max-width:16ch}
 .chip[aria-pressed="true"]{background:var(--c);color:var(--ink)}
 .chip[aria-pressed="true"] b{color:var(--ink)}
 .chip:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
-.wallinfo{margin-top:2.4vh;min-height:5.2em;font-size:clamp(.95rem,1.25vw,1.15rem);line-height:1.45;max-width:40ch}
+.wallinfo{margin-top:2.4vh;min-height:4.4em;font-size:clamp(.95rem,1.25vw,1.15rem);line-height:1.45;max-width:40ch}
+
+/* ---------- 7 · the phone ---------- */
+.phoneWrap{display:grid;place-items:center;perspective:1300px}
+.phone{width:min(280px,58vw);height:min(68vh,570px);border-radius:38px;background:#101012;border:3px solid #3a3a40;padding:12px;transform:rotateY(calc(-16deg + var(--mx)*12deg)) rotateX(calc(6deg + var(--my)*-9deg));box-shadow:30px 40px 60px rgba(12,12,14,.35);transform-style:preserve-3d}
+.screen{height:100%;border-radius:27px;background:#e9e9ee;color:#111;overflow:hidden;padding:12px 10px;display:flex;flex-direction:column;gap:9px}
+.screen header{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:#666;display:flex;justify-content:space-between}
+.sk{background:#fff;border-radius:10px;padding:10px;display:grid;gap:6px;flex:none}
+.sk i{display:block;height:8px;border-radius:4px;background:#d9d9e0}
+.sk i:first-child{width:38%}.sk i:last-child{width:70%}
+.ad{background:#fff;border-radius:10px;padding:10px 12px;text-align:left;border:3px solid var(--blue);display:block;width:100%;transition:transform .2s,opacity .4s;flex:none}
+.ad:hover,.ad:focus-visible{transform:scale(1.03);outline:none}
+.ad small{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:700}
+.ad strong{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.25rem;line-height:1;margin-top:4px}
+.ad span{display:block;font-size:.7rem;color:#555;margin-top:5px}
+.noad{border:2px dashed #9a9aa5;border-radius:10px;padding:12px;font-size:.78rem;line-height:1.35;color:#555;flex:none}
+.phone[data-p="young"] .ad{display:none}
+.phone[data-p="old"] .noad{display:none}
+.swap{animation:swap .5s}
+@keyframes swap{0%{opacity:0;transform:translateY(20px)}}
+
+/* ---------- 8 · quiz ---------- */
+.quiz{background:var(--card);border-top:6px solid var(--yellow);padding:22px 24px 20px;max-width:520px;width:100%}
+.quiz small{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft)}
+.quiz h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(1.3rem,2.2vw,2.1rem);line-height:1;margin:8px 0 14px}
+.quiz .opt{display:block;width:100%;text-align:left;border:2px solid rgba(243,237,226,.4);padding:.6em .8em;margin-top:8px;font-size:1rem;transition:background .2s,border-color .2s}
+.quiz .opt:hover:not(:disabled),.quiz .opt:focus-visible{border-color:var(--yellow);outline:none}
+.quiz .opt.ok{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.quiz .opt.no{background:var(--red);border-color:var(--red)}
+.quiz .opt:disabled{cursor:default}
+.quiz .fb{min-height:2.8em;margin-top:12px;font-size:.88rem;line-height:1.4}
+.quiz .score{font-family:var(--display);font-size:clamp(3.4rem,7vw,6rem);line-height:.9;color:var(--yellow)}
 
 /* ---------- popover ---------- */
 .veil{position:fixed;inset:0;z-index:40;background:rgba(12,12,14,.72);display:grid;place-items:center;padding:6vw;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;perspective:1200px}
@@ -151,33 +238,45 @@ h2{font-size:clamp(2.4rem,6.6vw,6.4rem);max-width:16ch}
 .drawer.show{transform:none;visibility:visible}
 .drawer header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .drawer h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:3rem;line-height:.9}
+.drawer h4{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.5rem;margin-top:30px}
 .drawer .x{font-family:var(--display);font-size:1.2rem;border:3px solid var(--ink);padding:.3em .6em .22em}
 .drawer .x:hover,.drawer .x:focus-visible{background:var(--ink);color:var(--cream);outline:none}
 .drawer > p{margin-top:10px;font-size:.9rem;color:rgba(12,12,14,.65)}
-.drawer ol{list-style:none;margin-top:22px;display:grid;gap:12px}
+.drawer ol{list-style:none;margin-top:18px;display:grid;gap:12px}
 .drawer li{border:2px solid var(--ink);padding:14px 16px;transition:background .3s}
 .drawer li.hot{background:var(--yellow)}
 .drawer li b{display:block;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.25rem;line-height:1}
 .drawer li span{display:block;margin-top:6px;font-size:.92rem;line-height:1.4}
 .drawer li cite{display:block;margin-top:8px;font-style:normal;font-size:.78rem;line-height:1.45;color:rgba(12,12,14,.7);overflow-wrap:anywhere}
-.drawer li a{color:var(--red)}
+.drawer a{color:var(--red)}
+.drawer ul{list-style:none;margin-top:12px;display:grid;gap:8px;font-size:.8rem;line-height:1.45;color:rgba(12,12,14,.75)}
+.drawer ul li{border:0;padding:0}
 
 @media(max-width:860px){
   .split{grid-template-columns:1fr;gap:2vh}
   .flips{grid-template-columns:1fr;gap:12px}
   .flip{height:150px}
-  .face{padding:9vh 9vw 8vh 7vw}
-  .isoWrap,.wallWrap{min-height:26vh}
+  .c{padding:9vh 7vw 9vh}
+  .isoWrap,.wallWrap{min-height:24vh}
   .result{grid-template-columns:1fr}
-  .evbtn{right:44px}
-  .v{height:18px;gap:6px}
+  .v{height:16px;gap:6px}
   .seg{flex-direction:column;display:flex}
   .seg button{border-right:0;border-bottom:3px solid var(--fg);text-align:left}
   .seg button:last-child{border-bottom:0}
+  .tl button{font-size:0;padding:6px 0}
+  .ballot{right:4vw;top:auto;bottom:9vh;width:44vw;transform:rotate(5deg)}
+  .shot{display:none}
+  .phone{height:32vh;width:44vw;border-radius:26px;padding:8px}
+  h2{font-size:clamp(1.9rem,8vw,3rem)}
+  .screen{border-radius:18px}
+  .ghost{display:none}
+  .line{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  .tilt,.bus{transform:none}
-  .flip,.blk,.tile,.pop,.drawer,.v,.stamp{transition-duration:.01s !important}
+  .tilt,.bus,.ph,.ghost,.c{transform:none}
+  .w > span,.fx{transform:none;opacity:1}
+  .grain,.in .ph i,.in .gl,.gl.hit,.shake,.swap{animation:none}
+  .flip,.blk,.tile,.pop,.drawer,.v,.stamp,.mk{transition-duration:.01s !important}
 }
 </style>
 </head>
@@ -185,146 +284,205 @@ h2{font-size:clamp(2.4rem,6.6vw,6.4rem);max-width:16ch}
 
 <a class="home" href="../">← Team</a>
 <button class="evbtn" id="evbtn" type="button">Evidence</button>
-<div class="count" aria-hidden="true"><span id="cur">01</span> / <span id="tot">09</span></div>
-<nav class="dots" id="dots" aria-label="Slides"></nav>
+<nav class="tl" id="tl" aria-label="Slides"></nav>
+<div class="vig" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
 
 <main class="stage" id="stage">
 <div class="deck" id="deck">
 
   <!-- 0 -->
-  <section class="face t-red" aria-label="Title">
-    <p class="kicker">Brexit · Promises and machines</p>
-    <h1><span class="tilt extrude">£350M<br>a week</span></h1>
-    <p class="lead">A promise on the side of a bus, and the machine that carried it to millions of screens. Open it up and check it yourself.</p>
-    <p class="lead soft" style="font-size:.85rem;letter-spacing:.16em;text-transform:uppercase">Ignacio Pérez Monroy &nbsp;·&nbsp; Scroll or press ↓ &nbsp;·&nbsp; Anything marked <span style="color:var(--yellow)">+</span> opens</p>
+  <section class="face t-red" data-tl="Intro" aria-label="Title">
+    <div class="ph" style="--img:url(assets/westminster.jpg)"><i></i></div>
+    <div class="ballot" aria-hidden="true"><img src="assets/ballot.jpg" alt=""><span>✕</span></div>
+    <div class="c">
+      <p class="kicker fx" style="--d:.1s">Brexit · Promises and machines</p>
+      <h1><span class="tilt"><span class="gl extrude" style="display:inline-block">£350M<br>a week</span></span></h1>
+      <p class="lead fx" style="--d:.7s">A promise on the side of a bus, and the machine that carried it to millions of screens. <span class="mk">Open it up and check it yourself.</span></p>
+      <div class="row fx" style="--d:1s"><button class="btn solid" type="button" data-go="1">▶ Start</button></div>
+      <p class="lead soft fx" style="--d:1.2s;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase">Ignacio Pérez Monroy · Anything marked <span style="color:var(--yellow)">+</span> opens</p>
+    </div>
   </section>
 
   <!-- 1 -->
-  <section class="face t-cream" aria-label="The promise">
-    <p class="kicker">The promise · 2016 · Click the bus</p>
-    <div class="bus">
-      <p>We send the EU <button class="open" type="button" data-pop="gross">£350 million</button> a week</p>
-      <p>Let’s fund our <button class="open" type="button" data-pop="nhs">NHS</button> instead</p>
+  <section class="face t-cream" data-tl="Promise" aria-label="What was promised?">
+    <div class="ghost">2016</div>
+    <div class="c">
+      <p class="kicker fx" style="--d:.1s"><b>01</b>What was promised?</p>
+      <div class="split">
+        <div>
+          <div class="bus fx" style="--d:.3s">
+            <p>We send the EU <button class="open" type="button" data-pop="gross">£350 million</button> a week</p>
+            <p>Let’s fund our <button class="open" type="button" data-pop="nhs">NHS</button> instead</p>
+          </div>
+          <p class="lead fx" style="--d:.8s;margin-top:7vh">One sentence, two claims: <span class="mk">a number</span> and <span class="mk">a promise</span>. Click each one on the bus.</p>
+        </div>
+        <figure class="shot fx" style="--d:.6s">
+          <img src="assets/bus.jpg" alt="A dark coach on a road: the former Vote Leave bus after its slogan was removed">
+          <figcaption><b>The real bus, later</b>Photographed in 2020, repainted and without its slogan.</figcaption>
+        </figure>
+      </div>
     </div>
-    <p class="lead" style="margin-top:8vh">Two claims in one sentence. One is a number. The other is a promise.</p>
   </section>
 
   <!-- 2 -->
-  <section class="face t-ink" aria-label="Take the number apart">
-    <div class="split">
-      <div>
-        <p class="kicker">Take the number apart</p>
-        <p class="num" id="amount">£350M</p>
-        <p class="lead" id="amountText">Gross. The number on the bus. It counts money that never left the UK.</p>
-        <button class="cite" id="amountCite" type="button" hidden></button>
-        <div><div class="seg" role="group" aria-label="Which figure">
-          <button type="button" data-step="0" aria-pressed="true">1 · On the bus</button>
-          <button type="button" data-step="1" aria-pressed="false">2 · Minus the rebate</button>
-          <button type="button" data-step="2" aria-pressed="false">3 · Minus what came back</button>
-        </div></div>
-      </div>
-      <div>
-        <div class="isoWrap"><div class="iso" id="iso" aria-hidden="true"></div></div>
-        <p class="legend"><span><i style="background:var(--yellow)"></i>Rebate: never left the UK</span><span><i style="background:#5b8cff"></i>Came back to the UK</span><span><i style="background:var(--cream)"></i>Net payment</span><span>1 block ≈ £10M a week</span></p>
+  <section class="face t-ink" data-tl="Number" aria-label="Is the number true?">
+    <div class="ghost">£</div>
+    <div class="c">
+      <div class="split">
+        <div>
+          <p class="kicker fx" style="--d:.1s"><b>02</b>Is the number true?</p>
+          <p class="num"><span class="gl" id="amount" style="display:inline-block">£350M</span></p>
+          <p class="lead fx" id="amountText" style="--d:.5s">Gross. The number on the bus. It counts money that never left the UK.</p>
+          <button class="cite" id="amountCite" type="button" hidden></button>
+          <div class="fx" style="--d:.7s"><div class="seg" role="group" aria-label="Which figure">
+            <button type="button" data-step="0" aria-pressed="true">1 · On the bus</button>
+            <button type="button" data-step="1" aria-pressed="false">2 · Minus the rebate</button>
+            <button type="button" data-step="2" aria-pressed="false">3 · Minus what came back</button>
+          </div></div>
+        </div>
+        <div class="fx" style="--d:.4s">
+          <div class="isoWrap"><div class="iso" id="iso"></div></div>
+          <p class="tip" id="tip">Point at a block to see what it is. Click a coloured one to take it away.</p>
+          <p class="legend"><span><i style="background:var(--yellow)"></i>Rebate: never left the UK</span><span><i style="background:#5b8cff"></i>Came back to the UK</span><span><i style="background:var(--cream)"></i>Net payment</span><span>1 block ≈ £10M a week</span></p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 3 -->
-  <section class="face t-cream" aria-label="The referee">
-    <p class="kicker">The referee · UK Statistics Authority</p>
-    <h2>The watchdog spoke <span style="color:var(--red)">twice.</span></h2>
-    <div class="flips">
-      <button class="flip" type="button" aria-pressed="false">
-        <span class="f"><small>27 May 2016 · Before the vote</small><strong>What did it say about the £350 million?</strong><span class="tap">Turn the card ↻</span></span>
-        <span class="b"><small>27 May 2016</small><strong>“Misleading”</strong><em>Using a gross figure as if it were net “undermines trust in official statistics”.</em><span class="src" data-src="uksa2016">(UK Statistics Authority, 2016)</span></span>
-      </button>
-      <button class="flip" type="button" aria-pressed="false">
-        <span class="f"><small>17 September 2017 · The figure is repeated</small><strong>And one year after the vote?</strong><span class="tap">Turn the card ↻</span></span>
-        <span class="b"><small>17 September 2017</small><strong>“A clear misuse of official statistics”</strong><em>The figure confuses gross and net contributions.</em><span class="src" data-src="norgrove2017">(Norgrove, 2017)</span></span>
-      </button>
+  <section class="face t-cream" data-tl="Watchdog" aria-label="Who said it was wrong?">
+    <div class="ghost">!</div>
+    <div class="c">
+      <p class="kicker fx" style="--d:.1s"><b>03</b>Who said it was wrong?</p>
+      <h2 class="kin">The official statistics watchdog. <span style="color:var(--red)">Twice.</span></h2>
+      <div class="flips fx" style="--d:.6s">
+        <button class="flip" type="button" aria-pressed="false">
+          <span class="f"><small>27 May 2016 · Before the vote</small><strong>What did it say about the £350 million?</strong><span class="tap">Turn the card ↻</span></span>
+          <span class="b"><small>27 May 2016</small><strong>“Misleading”</strong><em>Using a gross figure as if it were net “undermines trust in official statistics”.</em><span class="src" data-src="uksa2016">(UK Statistics Authority, 2016)</span></span>
+        </button>
+        <button class="flip" type="button" aria-pressed="false">
+          <span class="f"><small>17 September 2017 · The figure is repeated</small><strong>And one year after the vote?</strong><span class="tap">Turn the card ↻</span></span>
+          <span class="b"><small>17 September 2017</small><strong>“A clear misuse of official statistics”</strong><em>The figure confuses gross and net contributions.</em><span class="src" data-src="norgrove2017">(Norgrove, 2017)</span></span>
+        </button>
+      </div>
     </div>
   </section>
 
   <!-- 4 -->
-  <section class="face t-red" aria-label="Your verdict">
-    <p class="kicker">Your turn</p>
-    <h2>Was the promise kept?</h2>
-    <div class="verdicts" id="verdicts">
-      <button class="btn" type="button" aria-pressed="false">Kept</button>
-      <button class="btn" type="button" aria-pressed="false">Partly kept</button>
-      <button class="btn" type="button" aria-pressed="false">Broken</button>
-      <button class="btn" type="button" aria-pressed="false">Got worse</button>
-    </div>
-    <div class="result" id="result" aria-live="polite">
-      <span class="stamp">Broken</span>
-      <p><b id="youSaid"></b>In 2018 the NHS was promised £20.5 billion more by 2023/24. But there was no Brexit dividend: the money had to come from taxes, borrowing or cuts.<br>
-        <button class="cite" type="button" data-src="milne2018">(Milne, 2018)</button> &nbsp; <button class="cite" type="button" data-src="oleary2018">(O’Leary, 2018)</button></p>
+  <section class="face t-red" data-tl="Verdict" aria-label="Was the promise kept?">
+    <div class="ph" style="--img:url(assets/hospital.jpg)"><i></i></div>
+    <div class="ghost">NHS</div>
+    <div class="c" id="verdictC">
+      <p class="kicker fx" style="--d:.1s"><b>04</b>Your turn · Vote</p>
+      <h2 class="kin">Was the promise kept?</h2>
+      <div class="verdicts fx" id="verdicts" style="--d:.6s">
+        <button class="btn" type="button" aria-pressed="false">Kept</button>
+        <button class="btn" type="button" aria-pressed="false">Partly kept</button>
+        <button class="btn" type="button" aria-pressed="false">Broken</button>
+        <button class="btn" type="button" aria-pressed="false">Got worse</button>
+      </div>
+      <div class="result" id="result" aria-live="polite">
+        <span class="stamp">Broken</span>
+        <p><b id="youSaid"></b>In 2018 the NHS was promised £20.5 billion more by 2023/24. But there was no Brexit dividend: the money had to come from taxes, borrowing or cuts.<br>
+          <button class="cite" type="button" data-src="milne2018">(Milne, 2018)</button> &nbsp; <button class="cite" type="button" data-src="oleary2018">(O’Leary, 2018)</button></p>
+      </div>
     </div>
   </section>
 
   <!-- 5 -->
-  <section class="face t-blue" aria-label="The machine">
-    <div class="split">
-      <div>
-        <p class="kicker">The machine</p>
-        <p class="num" style="font-size:clamp(2.6rem,7.4vw,7rem)" id="billion">1,000,000,000</p>
-        <p class="lead">targeted digital adverts in ten weeks, mostly on Facebook. That is the campaign’s own claim.</p>
-        <button class="cite" type="button" data-src="cummings2016">(Cummings, 2016)</button>
-        <p class="lead">Many versions were tested. The weak ones were dropped and the best ones were reinforced.</p>
-        <div class="row"><button class="btn solid" id="runTest" type="button">Run the test</button></div>
-      </div>
-      <div>
-        <div class="lab" id="lab" aria-hidden="true"></div>
-        <p class="labnote" id="labnote">A simulation of the method. The versions and numbers here are invented, not real data.</p>
+  <section class="face t-blue" data-tl="Machine" aria-label="How did the message travel?">
+    <div class="ph" style="--img:url(assets/servers.jpg)"><i></i></div>
+    <div class="c">
+      <div class="split">
+        <div>
+          <p class="kicker fx" style="--d:.1s"><b>05</b>How did the message travel?</p>
+          <p class="num" style="font-size:clamp(2.6rem,7.2vw,6.8rem)"><span class="gl" id="billion" style="display:inline-block">1,000,000,000</span></p>
+          <p class="lead fx" style="--d:.5s">targeted digital adverts in ten weeks, mostly on Facebook. <span class="mk">That is the campaign’s own claim.</span></p>
+          <button class="cite" type="button" data-src="cummings2016">(Cummings, 2016)</button>
+          <p class="lead fx" style="--d:.7s">Many versions were tested. The weak ones were dropped and the best ones were reinforced. Try it:</p>
+          <div class="row fx" style="--d:.9s"><button class="btn solid" id="runTest" type="button">▶ Run the test</button></div>
+        </div>
+        <div class="fx" style="--d:.5s">
+          <div class="lab" id="lab"><h3>Ad lab · Simulation</h3></div>
+          <p class="labnote" id="labnote">Eight versions of one ad are waiting. The versions and numbers here are invented to show the method. They are not real data.</p>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- 6 -->
-  <section class="face t-ink" aria-label="What the ads were about">
-    <div class="split">
-      <div>
-        <p class="kicker">The message · Pick a topic</p>
-        <h2>What were the ads about?</h2>
-        <div class="chips" id="chips">
-          <button class="chip" type="button" aria-pressed="false" data-k="0" style="--c:#ff4b3e"><b>45%</b>Immigration</button>
-          <button class="chip" type="button" aria-pressed="false" data-k="1" style="--c:#ffd60a"><b>30%</b>Take back control / NHS</button>
-          <button class="chip" type="button" aria-pressed="false" data-k="2" style="--c:#5b8cff"><b>14%</b>Other issues</button>
-          <button class="chip" type="button" aria-pressed="false" data-k="3" style="--c:#f3ede2"><b>11%</b>Vote Leave promos</button>
+  <section class="face t-ink" data-tl="Topics" aria-label="What did the ads say?">
+    <div class="ghost">45%</div>
+    <div class="c">
+      <div class="split">
+        <div>
+          <p class="kicker fx" style="--d:.1s"><b>06</b>What did the ads say?</p>
+          <h2 class="kin">Pick a topic. Watch the wall.</h2>
+          <div class="chips fx" id="chips" style="--d:.6s">
+            <button class="chip" type="button" aria-pressed="false" data-k="0" style="--c:#ff4b3e"><b>45%</b>Immigration</button>
+            <button class="chip" type="button" aria-pressed="false" data-k="1" style="--c:#ffd60a"><b>30%</b>Take back control / NHS</button>
+            <button class="chip" type="button" aria-pressed="false" data-k="2" style="--c:#5b8cff"><b>14%</b>Other issues</button>
+            <button class="chip" type="button" aria-pressed="false" data-k="3" style="--c:#f3ede2"><b>11%</b>Vote Leave promos</button>
+          </div>
+          <p class="wallinfo" id="wallinfo">Each tile is 1% of Vote Leave’s Facebook ads. Click a topic, or a tile.</p>
+          <button class="cite" type="button" data-src="gibbon2018">(Gibbon, 2018)</button>
+          <div class="row"><button class="btn" type="button" data-pop="aiq">Who made them? +</button></div>
         </div>
-        <p class="wallinfo" id="wallinfo">Each tile is 1% of Vote Leave’s Facebook ads.</p>
-        <button class="cite" type="button" data-src="gibbon2018">(Gibbon, 2018)</button>
-        <div class="row"><button class="btn" type="button" data-pop="aiq">Who made them? +</button></div>
+        <div class="wallWrap fx" style="--d:.4s"><div class="wall" id="wall"></div></div>
       </div>
-      <div class="wallWrap"><div class="wall" id="wall" aria-hidden="true"></div></div>
     </div>
   </section>
 
   <!-- 7 -->
-  <section class="face t-cream" aria-label="Targeting">
-    <p class="kicker">Different voters, different fears</p>
-    <h2>One ad. One <span style="color:var(--red)">audience.</span></h2>
-    <div class="flips">
-      <button class="flip" type="button" aria-pressed="false">
-        <span class="f"><small>Ad 1 · Sponsored</small><strong>Obama: “back of the queue”</strong><span class="tap">Who was it shown to? ↻</span></span>
-        <span class="b"><small>Audience</small><strong>Older voters</strong><em>The ad was heavily targeted at them. It reached up to 25% of women over 65.</em><span class="src" data-src="bbc2018">(BBC News, 2018)</span></span>
-      </button>
-      <button class="flip" type="button" aria-pressed="false">
-        <span class="f"><small>Ad 2 · Sponsored</small><strong>Turkey and the EU</strong><span class="tap">What did it suggest? ↻</span></span>
-        <span class="b"><small>Message</small><strong>Fear of immigration</strong><em>It suggested that Turkey would soon join the EU and that the UK would be swamped with immigrants.</em><span class="src" data-src="guardian2018">(Cadwalladr &amp; Helm, 2018)</span></span>
-      </button>
+  <section class="face t-cream" data-tl="Targets" aria-label="Who saw them?">
+    <div class="ghost">65+</div>
+    <div class="c">
+      <div class="split">
+        <div>
+          <p class="kicker fx" style="--d:.1s"><b>07</b>Who saw them?</p>
+          <h2 class="kin">Change the voter. <span style="color:var(--red)">Change the feed.</span></h2>
+          <div class="fx" style="--d:.6s"><div class="seg" role="group" aria-label="Whose phone">
+            <button type="button" data-p="old" aria-pressed="true">Voter over 65</button>
+            <button type="button" data-p="young" aria-pressed="false">Younger voter</button>
+          </div></div>
+          <p class="lead" id="phoneText">An ad with Obama’s “back of the queue” warning was heavily targeted at older voters. It reached up to 25% of women over 65. Tap the ad.</p>
+          <button class="cite" type="button" data-src="bbc2018">(BBC News, 2018)</button>
+          <div class="row"><button class="btn" type="button" data-pop="turkey">Open another real ad +</button></div>
+        </div>
+        <div class="phoneWrap fx" style="--d:.4s">
+          <div class="phone" id="phone" data-p="old">
+            <div class="screen">
+              <header><span>Feed</span><span>Illustration</span></header>
+              <div class="sk"><i></i><i></i><i></i></div>
+              <button class="ad" type="button" data-pop="obama"><small>Sponsored · Vote Leave</small><strong>Obama: UK at the “back of the queue”</strong><span>Tap to see who got this ad +</span></button>
+              <div class="noad">No ad here. That one was aimed at someone else, so this voter never sees it.</div>
+              <div class="sk"><i></i><i></i><i></i></div>
+              <div class="sk"><i></i><i></i><i></i></div>
+              <div class="sk"><i></i><i></i><i></i></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 8 -->
-  <section class="face t-ink" aria-label="Conclusion">
-    <p class="kicker">What my research shows</p>
-    <h2 style="max-width:17ch">If nobody else sees the ad, <span style="color:var(--yellow)">nobody checks it.</span></h2>
-    <p class="lead">The promise was broken, and the ads were aimed at different voters with different fears. Targeted ads can sell a false number to millions of voters.</p>
-    <div class="row">
-      <button class="btn solid" type="button" id="evbtn2">Open the evidence</button>
-      <a class="btn" href="../">← Back to the team</a>
+  <section class="face t-ink" data-tl="Quiz" aria-label="What does it show?">
+    <div class="ph" style="--img:url(assets/polling.jpg)"><i></i></div>
+    <div class="c">
+      <div class="split">
+        <div>
+          <p class="kicker fx" style="--d:.1s"><b>08</b>What does it show?</p>
+          <h2 class="kin" style="max-width:13ch">If nobody else sees the ad, <span style="color:var(--yellow)">nobody checks it.</span></h2>
+          <p class="lead fx" style="--d:.8s">The promise was broken. Targeted ads can sell a false number to millions of voters.</p>
+          <div class="row fx" style="--d:1s">
+            <button class="btn" type="button" id="evbtn2">Open the evidence</button>
+            <a class="btn" href="../">← Team</a>
+          </div>
+        </div>
+        <div class="quiz fx" id="quiz" style="--d:.6s" aria-live="polite"></div>
+      </div>
     </div>
   </section>
 
@@ -341,8 +499,18 @@ h2{font-size:clamp(2.4rem,6.6vw,6.4rem);max-width:16ch}
 
 <aside class="drawer" id="drawer" aria-label="Evidence" aria-hidden="true">
   <header><h3>Evidence</h3><button class="x" type="button" id="drawerX">Close ✕</button></header>
-  <p></p>
+  <p id="srcCount"></p>
   <ol id="srcList"></ol>
+  <h4>Photos</h4>
+  <ul>
+    <li>Palace of Westminster: Diliff, CC BY-SA 2.5. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Palace_of_Westminster,_London_-_Feb_2007.jpg">Wikimedia Commons ↗</a></li>
+    <li>2016 EU referendum ballot paper: The Electoral Commission, public domain. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:2016_EU_Referendum_Ballot_Paper.jpg">Wikimedia Commons ↗</a></li>
+    <li>The former Vote Leave bus in 2020: Hullian OneEleven, CC BY-SA 2.0. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Acklams_Coaches_%E2%80%98Elite%E2%80%99_E14_ACK_(TGT_65).jpg">Wikimedia Commons ↗</a></li>
+    <li>Goole and District Hospital: Paul Harrop, CC BY-SA 2.0. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Goole_and_District_Hospital_-_geograph.org.uk_-_1776337.jpg">Wikimedia Commons ↗</a></li>
+    <li>Server racks: NOIRLab/NSF/AURA/T. Slovinský, CC BY 4.0. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:NOIRLab_HQ_Server_Racks_(6V6A0395-CC).jpg">Wikimedia Commons ↗</a></li>
+    <li>Polling station sign: secretlondon123, CC BY-SA 2.0. <a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:Polling_station_6_may_2010.jpg">Wikimedia Commons ↗</a></li>
+    <li>Photos are cropped and shown in one colour. The phone feed and the ad lab are illustrations.</li>
+  </ul>
 </aside>
 
 <script>
@@ -377,7 +545,7 @@ keys.forEach(function(k){
   list.appendChild(li);
 });
 $("#evbtn").textContent = "Evidence · " + keys.length;
-$(".drawer > p").textContent = keys.length + " sources. Every fact on this page comes from one of them.";
+$("#srcCount").textContent = keys.length + " sources. Every fact on this page comes from one of them.";
 
 var drawer = $("#drawer"), lastFocus = null;
 function openDrawer(key){
@@ -401,14 +569,18 @@ $("#evbtn2").addEventListener("click", function(){ openDrawer(); });
 $("#drawerX").addEventListener("click", closeDrawer);
 document.addEventListener("click", function(e){
   var s = e.target.closest("[data-src]");
-  if (s){ e.stopPropagation(); e.preventDefault(); openDrawer(s.dataset.src); }
+  if (s){ e.stopPropagation(); e.preventDefault(); openDrawer(s.dataset.src); return; }
+  var g = e.target.closest("[data-go]");
+  if (g) go(+g.dataset.go);
 }, true);
 
 /* ================= popovers ================= */
 var POP = {
   gross:{t:"£350 million?", b:"<p>This is the <b>gross</b> figure. The UK never sent that much: the rebate was taken off before any money left the country.</p><p>On the next slide you can take the number apart yourself.</p>", go:2, golabel:"Take it apart →"},
   nhs:{t:"Fund the NHS?", b:"<p>The promise: the money sent to the EU would be given to the NHS instead.</p><p>Was it kept? Look at the evidence first, then give your verdict.</p>", go:4, golabel:"Give your verdict →"},
-  aiq:{t:"Who made them?", b:"<p>A data company called <b>AggregateIQ</b>. Facebook told the Information Commissioner that it created 2,823 ads for Leave campaigns.</p><p><b>2,529</b> of them were for Vote Leave.</p><p><button class=\"cite\" type=\"button\" data-src=\"ico2018\">(ICO, 2018)</button></p>"}
+  aiq:{t:"Who made them?", b:"<p>A data company called <b>AggregateIQ</b>. Facebook told the Information Commissioner that it created 2,823 ads for Leave campaigns.</p><p><b>2,529</b> of them were for Vote Leave.</p><p><button class=\"cite\" type=\"button\" data-src=\"ico2018\">(ICO, 2018)</button></p>"},
+  obama:{t:"Who got this ad?", b:"<p>Older voters. The ad used Barack Obama’s warning that the UK would be at the “back of the queue” for trade deals.</p><p>It reached up to <b>25% of women over 65</b>.</p><p><button class=\"cite\" type=\"button\" data-src=\"bbc2018\">(BBC News, 2018)</button></p>"},
+  turkey:{t:"The Turkey ad", b:"<p>Another Vote Leave ad suggested that Turkey would soon join the EU, and that the UK would be swamped with immigrants as a result.</p><p><button class=\"cite\" type=\"button\" data-src=\"guardian2018\">(Cadwalladr &amp; Helm, 2018)</button></p>"}
 };
 var veil = $("#veil"), popFocus = null, popGo = null;
 function openPop(k){
@@ -427,15 +599,35 @@ $$("[data-pop]").forEach(function(b){ b.addEventListener("click", function(){ op
 $("#popX").addEventListener("click", function(){ var g = popGo; closePop(); if (g != null) go(g); });
 veil.addEventListener("click", function(e){ if (e.target === veil) closePop(); });
 
+/* ================= kinetic type: split headings into words ================= */
+$$(".kin").forEach(function(el){
+  var i = 0;
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+      if (ch.nodeType === 3){
+        var frag = document.createDocumentFragment();
+        ch.nodeValue.split(/(\s+)/).forEach(function(part){
+          if (!part) return;
+          if (/^\s+$/.test(part)){ frag.appendChild(document.createTextNode(" ")); return; }
+          var w = document.createElement("span"); w.className = "w";
+          var s = document.createElement("span"); s.textContent = part; s.style.setProperty("--i", i++);
+          w.appendChild(s); frag.appendChild(w);
+        });
+        node.replaceChild(frag, ch);
+      } else if (ch.nodeType === 1) walk(ch);
+    });
+  })(el);
+});
+
 /* ================= the deck ================= */
-var faces = $$(".face"), n = faces.length, deck = $("#deck"), track = $("#track"), dots = $("#dots");
-$("#tot").textContent = (n < 10 ? "0" : "") + n;
+var faces = $$(".face"), n = faces.length, deck = $("#deck"), track = $("#track"), tl = $("#tl");
 faces.forEach(function(f, i){
   var d = document.createElement("div"); d.className = "snap"; track.appendChild(d);
   var b = document.createElement("button"); b.type = "button";
+  b.textContent = (i < 10 ? "0" : "") + i + " " + f.dataset.tl;
   b.setAttribute("aria-label", "Slide " + (i + 1) + ": " + f.getAttribute("aria-label"));
   b.addEventListener("click", function(){ go(i); });
-  dots.appendChild(b);
+  tl.appendChild(b);
 });
 var active = -1, ticking = false;
 function vh(){ return track.firstChild.getBoundingClientRect().height || innerHeight; }
@@ -462,9 +654,11 @@ function render(){
   deck.style.transform = reduce || frac < .002 ? "none" : "translateZ(" + (-h * .42 * Math.sin(Math.PI * frac)) + "px)";
   if (near !== active){
     active = near;
-    $("#cur").textContent = (near < 9 ? "0" : "") + (near + 1);
-    $$("button", dots).forEach(function(b, k){ b.setAttribute("aria-current", k === near ? "true" : "false"); });
-    faces.forEach(function(f, k){ f.inert = k !== near; });
+    $$("button", tl).forEach(function(b, k){
+      b.setAttribute("aria-current", k === near ? "true" : "false");
+      b.classList.toggle("done", k < near);
+    });
+    faces.forEach(function(f, k){ f.inert = k !== near; f.classList.toggle("in", k === near); });
     if (near === 5) countBillion();
   }
 }
@@ -478,10 +672,20 @@ addEventListener("keydown", function(e){
   if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown" || (e.key === " " && !onControl)){ e.preventDefault(); go(active + 1); }
   else if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp"){ e.preventDefault(); go(active - 1); }
 });
+
+/* pointer parallax, eased so the layers drift instead of jumping */
+var tx = 0, ty = 0, cx = 0, cy = 0, moving = false;
+function drift(){
+  cx += (tx - cx) * .09; cy += (ty - cy) * .09;
+  root.style.setProperty("--mx", cx.toFixed(3)); root.style.setProperty("--my", cy.toFixed(3));
+  if (Math.abs(tx - cx) + Math.abs(ty - cy) > .002) requestAnimationFrame(drift); else moving = false;
+}
 if (!reduce) addEventListener("pointermove", function(e){
-  root.style.setProperty("--mx", (e.clientX / innerWidth * 2 - 1).toFixed(3));
-  root.style.setProperty("--my", (e.clientY / innerHeight * 2 - 1).toFixed(3));
+  tx = e.clientX / innerWidth * 2 - 1; ty = e.clientY / innerHeight * 2 - 1;
+  if (!moving){ moving = true; requestAnimationFrame(drift); }
 }, {passive: true});
+
+function hit(el){ el.classList.remove("hit"); void el.offsetWidth; el.classList.add("hit"); }
 
 /* ================= flip cards ================= */
 $$(".flip").forEach(function(c){
@@ -489,7 +693,8 @@ $$(".flip").forEach(function(c){
 });
 
 /* ================= take the number apart ================= */
-var iso = $("#iso"), blocks = [];
+var iso = $("#iso"), blocks = [], step = 0;
+var KIND = ["Rebate: this £10M never left the UK.", "This £10M came back to the UK as EU spending.", "Net payment: this £10M really went to the EU."];
 for (var i = 0; i < 35; i++){
   var b = document.createElement("div"); b.className = "blk";
   var kind = i < 10 ? 0 : i < 17 ? 1 : 2;           // 10 rebate, 7 came back, 18 net
@@ -498,21 +703,29 @@ for (var i = 0; i < 35; i++){
   b.style.transitionDelay = (i % 7 * 40 + Math.floor(i / 7) * 30) + "ms";
   iso.appendChild(b); blocks.push(b);
 }
+iso.addEventListener("pointerover", function(e){ if (e.target.dataset.kind) $("#tip").textContent = KIND[e.target.dataset.kind]; });
+iso.addEventListener("click", function(e){
+  var k = e.target.dataset.kind; if (k == null) return;
+  $("#tip").textContent = KIND[k];
+  if (+k === 0 && step < 1) setStep(1); else if (+k === 1 && step < 2) setStep(2);
+});
 var STEPS = [
   {n:"£350M", t:"Gross. The number on the bus. It counts money that never left the UK.", s:null},
   {n:"£250M", t:"Take away the rebate. The UK actually paid about £250 million a week.", s:"fullfact2019"},
   {n:"£170–190M", t:"Take away the EU money that came back to the UK. This is the net payment.", s:"oleary2018"}
 ];
 function setStep(k){
-  $$(".seg button").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.step === k ? "true" : "false"); });
+  step = k;
+  $$(".seg button[data-step]").forEach(function(b){ b.setAttribute("aria-pressed", +b.dataset.step === k ? "true" : "false"); });
   var s = STEPS[k], a = $("#amount");
-  a.textContent = s.n; a.style.fontSize = k === 2 ? "clamp(2.8rem,8.2vw,7.6rem)" : "";
+  a.textContent = s.n; a.parentNode.style.fontSize = k === 2 ? "clamp(2.6rem,7.6vw,7rem)" : "";
+  hit(a);
   $("#amountText").textContent = s.t;
   var c = $("#amountCite");
   if (s.s){ c.hidden = false; c.dataset.src = s.s; c.textContent = "(" + SRC[s.s].t + ")"; } else c.hidden = true;
   blocks.forEach(function(b){ b.classList.toggle("gone", +b.dataset.kind < k); });
 }
-$$(".seg button").forEach(function(b){ b.addEventListener("click", function(){ setStep(+b.dataset.step); }); });
+$$(".seg button[data-step]").forEach(function(b){ b.addEventListener("click", function(){ setStep(+b.dataset.step); }); });
 
 /* ================= verdict ================= */
 $$("#verdicts .btn").forEach(function(b){
@@ -520,7 +733,9 @@ $$("#verdicts .btn").forEach(function(b){
     $$("#verdicts .btn").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
     var right = b.textContent.trim() === "Broken";
     $("#youSaid").textContent = right ? "You said broken. The evidence agrees." : "You said “" + b.textContent.trim().toLowerCase() + "”. The evidence says broken.";
-    var r = $("#result"); r.classList.remove("show"); void r.offsetWidth; r.classList.add("show");
+    var r = $("#result"), c = $("#verdictC");
+    r.classList.remove("show"); c.classList.remove("shake"); void r.offsetWidth;
+    r.classList.add("show"); c.classList.add("shake");
   });
 });
 
@@ -530,10 +745,10 @@ function countBillion(){
   if (counted) return; counted = true;
   var el = $("#billion"); if (reduce) return;
   var t0 = performance.now();
-  (function step(now){
+  (function tick(now){
     var k = Math.min(1, (now - t0) / 1600), e = 1 - Math.pow(1 - k, 4);
     el.textContent = Math.round(1e9 * e).toLocaleString("en-GB");
-    if (k < 1) requestAnimationFrame(step);
+    if (k < 1) requestAnimationFrame(tick);
   })(t0);
 }
 
@@ -571,7 +786,7 @@ function runTest(){
     alive.sort(function(a, b){ return b._v - a._v; });
     var w = alive[0]; w.classList.add("win"); $(".fill", w).style.transform = "scaleX(1)"; $(".st", w).textContent = "reinforced";
     note.textContent = "The most effective version gets the money. This is a simulation of the method: the versions and numbers are invented, not real data.";
-    btn.disabled = false; btn.textContent = "Run it again";
+    btn.disabled = false; btn.textContent = "▶ Run it again";
   }, 5800);
 }
 $("#runTest").addEventListener("click", runTest);
@@ -591,15 +806,67 @@ for (var j = 0; j < 100; j++){
   t.style.transitionDelay = (j % 10 * 18 + Math.floor(j / 10) * 18) + "ms";
   wall.appendChild(t); tiles.push(t);
 }
+function pick(k, on){
+  $$(".chip").forEach(function(o){ o.setAttribute("aria-pressed", o.dataset.k === String(k) && on ? "true" : "false"); });
+  wall.classList.toggle("sel", on);
+  tiles.forEach(function(t){ t.classList.toggle("hit", on && t.dataset.k === String(k)); });
+  $("#wallinfo").textContent = on ? INFO[k] : "Each tile is 1% of Vote Leave’s Facebook ads. Click a topic, or a tile.";
+}
 $$(".chip").forEach(function(c){
-  c.addEventListener("click", function(){
-    var on = c.getAttribute("aria-pressed") !== "true", k = c.dataset.k;
-    $$(".chip").forEach(function(o){ o.setAttribute("aria-pressed", o === c && on ? "true" : "false"); });
-    wall.classList.toggle("sel", on);
-    tiles.forEach(function(t){ t.classList.toggle("hit", on && t.dataset.k === k); });
-    $("#wallinfo").textContent = on ? INFO[k] : "Each tile is 1% of Vote Leave’s Facebook ads.";
+  c.addEventListener("click", function(){ pick(c.dataset.k, c.getAttribute("aria-pressed") !== "true"); });
+});
+wall.addEventListener("click", function(e){ if (e.target.dataset.k != null) pick(e.target.dataset.k, true); });
+
+/* ================= the phone ================= */
+var phone = $("#phone");
+var PT = {
+  old: "An ad with Obama’s “back of the queue” warning was heavily targeted at older voters. It reached up to 25% of women over 65. Tap the ad.",
+  young: "Same day, same app, different feed. The ad is not here, so this voter cannot check it or argue with it."
+};
+$$(".seg button[data-p]").forEach(function(b){
+  b.addEventListener("click", function(){
+    $$(".seg button[data-p]").forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    phone.dataset.p = b.dataset.p; $("#phoneText").textContent = PT[b.dataset.p];
+    var s = $(".screen", phone); s.classList.remove("swap"); void s.offsetWidth; s.classList.add("swap");
   });
 });
+
+/* ================= quiz ================= */
+var QUIZ = [
+  {q:"After the rebate, how much did the UK really pay each week?", o:["£350 million", "About £250 million", "£20.5 billion"], a:1, s:"fullfact2019"},
+  {q:"What was the most common topic of Vote Leave’s Facebook ads?", o:["The NHS", "Trade deals", "Immigration"], a:2, s:"gibbon2018"},
+  {q:"Who was the Obama ad mostly shown to?", o:["Older voters", "Students", "Everybody"], a:0, s:"bbc2018"}
+];
+var quiz = $("#quiz"), qi = 0, score = 0;
+function showQ(){
+  if (qi >= QUIZ.length){
+    quiz.innerHTML = "<small>Quiz · Result</small><p class=\"score\"></p><p class=\"fb\"></p><button class=\"btn\" type=\"button\">Play again</button>";
+    $(".score", quiz).textContent = score + " / " + QUIZ.length;
+    $(".fb", quiz).textContent = score === QUIZ.length ? "All correct. You checked the number better than the bus did." : "The answers are all in the evidence. Have another go.";
+    $(".btn", quiz).addEventListener("click", function(){ qi = 0; score = 0; showQ(); });
+    return;
+  }
+  var Q = QUIZ[qi];
+  quiz.innerHTML = "<small></small><h3></h3><div class=\"opts\"></div><p class=\"fb\"></p>";
+  $("small", quiz).textContent = "Quiz · Question " + (qi + 1) + " of " + QUIZ.length;
+  $("h3", quiz).textContent = Q.q;
+  Q.o.forEach(function(txt, k){
+    var b = document.createElement("button"); b.type = "button"; b.className = "opt"; b.textContent = txt;
+    b.addEventListener("click", function(){
+      var ok = k === Q.a; if (ok) score++;
+      $$(".opt", quiz).forEach(function(o, m){ o.disabled = true; if (m === Q.a) o.classList.add("ok"); });
+      if (!ok) b.classList.add("no");
+      var fb = $(".fb", quiz);
+      fb.innerHTML = "<b></b> <button class=\"cite\" type=\"button\"></button> &nbsp; <button class=\"btn nx\" type=\"button\" style=\"font-size:.95rem;margin-top:8px\"></button>";
+      $("b", fb).textContent = ok ? "Correct." : "Not quite.";
+      var c = $(".cite", fb); c.dataset.src = Q.s; c.textContent = "(" + SRC[Q.s].t + ")";
+      var nx = $(".nx", fb); nx.textContent = qi === QUIZ.length - 1 ? "See your score →" : "Next →";
+      nx.addEventListener("click", function(){ qi++; showQ(); });
+    });
+    $(".opts", quiz).appendChild(b);
+  });
+}
+showQ();
 
 render();
 })();
