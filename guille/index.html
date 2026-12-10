@@ -13,7 +13,7 @@
   --text:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
 }
 body[data-theme="machine"]{--accent:var(--cyan)}
-html{scroll-snap-type:y proximity;scroll-behavior:smooth;background:var(--bg)}
+html{background:var(--bg)}
 body{background:var(--bg);color:var(--fg);font-family:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit}
 canvas#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
@@ -22,21 +22,32 @@ canvas#field{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-eve
 .bar{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:5;transition:background .6s}
 .home{position:fixed;top:22px;left:6vw;z-index:5;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
 .home:hover,.home:focus-visible{color:var(--fg)}
-.count{position:fixed;bottom:22px;right:60px;z-index:5;font-family:var(--display);font-size:1.1rem;letter-spacing:.06em;color:var(--muted)}
+.count{position:fixed;bottom:22px;right:60px;z-index:5;font-family:var(--display);font-size:1.1rem;letter-spacing:.06em;color:var(--muted);display:flex;align-items:center;gap:12px}
 .count b{color:var(--fg);font-weight:400}
+.count .ring{width:22px;height:22px;transform:rotate(-90deg)}
+.count .ring circle{fill:none;stroke-width:3}
+.count .ring .bg{stroke:var(--line)}
+.count .ring .fg{stroke:var(--accent);stroke-dasharray:56.55;stroke-dashoffset:56.55;transition:stroke .6s}
+.keys{position:fixed;bottom:24px;left:6vw;z-index:5;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);opacity:.7}
+.keys kbd{font-family:inherit;border:1px solid var(--line);padding:1px 6px;margin:0 2px}
 .dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;gap:3px}
 .dots button{width:22px;height:16px;background:none;border:0;cursor:pointer;display:grid;place-items:center}
 .dots button::before{content:"";width:6px;height:6px;background:var(--muted);opacity:.5;transition:transform .3s,background .3s,opacity .3s}
 .dots button[aria-current="true"]::before{background:var(--accent);opacity:1;transform:scale(1.8) rotate(45deg)}
 .dots button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
-/* slides */
+/* slides: each section is tall, its content stays pinned while you scroll through it */
 main{position:relative;z-index:1}
-section{min-height:100vh;min-height:100svh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:12vh 6vw}
+section{position:relative;height:calc(var(--len,2) * 100vh)}
+.stick{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding:10vh 6vw;overflow:hidden}
+section.flow{height:auto}
+section.flow .stick{position:relative;height:auto;min-height:100vh;justify-content:flex-start;padding-top:16vh;overflow:visible}
+.ghost{position:absolute;right:4vw;top:50%;font-family:var(--display);font-size:clamp(10rem,38vw,34rem);line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(242,241,236,.07);transform:translateY(calc(-50% + (0.5 - var(--q,0)) * 40vh));pointer-events:none;z-index:-1;user-select:none}
+
 .label{font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);margin-bottom:2.2vh;transition:color .6s}
 h1,h2,.big{font-family:var(--display);font-weight:400;text-transform:uppercase;line-height:.86;letter-spacing:-.005em}
 h1{font-size:clamp(4.5rem,21vw,19rem)}
-h1 .q{color:var(--accent);transition:color .6s}
+h1 .q{color:var(--accent);transition:color .6s;display:inline-block;transform:rotate(calc(var(--q,0) * 40deg - 8deg))}
 .big{font-size:clamp(4.5rem,19vw,17rem)}
 .big.long{font-size:clamp(3.4rem,13vw,12rem)}
 h2{font-size:clamp(2.6rem,8vw,8rem);max-width:13ch}
@@ -51,19 +62,14 @@ p.lead.dim{color:var(--muted)}
 .acc{color:var(--accent);transition:color .6s}
 .neg{color:var(--red)}
 
-/* reveal: slide in from the left, like a line on a chart */
-.rv{opacity:0;transform:translateX(-40px);clip-path:inset(0 100% 0 0);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1),clip-path .9s cubic-bezier(.2,.7,.2,1)}
-.on .rv{opacity:1;transform:none;clip-path:inset(0 -10% 0 0)}
-.on .rv:nth-child(2){transition-delay:.08s}
-.on .rv:nth-child(3){transition-delay:.18s}
-.on .rv:nth-child(4){transition-delay:.28s}
-.on .rv:nth-child(5){transition-delay:.38s}
+/* reveal: driven by scroll position, in both directions */
+.rv{opacity:0;transform:translateX(-40px);clip-path:inset(0 100% 0 0);transition:opacity .5s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),clip-path .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none;clip-path:inset(-10% -10% -10% 0)}
 
 blockquote h2{max-width:14ch}
 blockquote h2::before{content:"\201C"}
 blockquote h2::after{content:"\201D"}
 
-/* two-figure cards */
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,22rem));gap:20px;margin-top:5vh}
 .card{background:rgba(8,9,10,.85);border:1px solid var(--line);border-left:4px solid var(--accent);padding:24px 24px 20px}
 .card .n{font-family:var(--display);font-size:clamp(3rem,6vw,5.5rem);line-height:.9}
@@ -72,37 +78,36 @@ blockquote h2::after{content:"\201D"}
 .card.down{border-left-color:var(--red)}
 .card.down .n{color:var(--red)}
 
-/* promise meter */
+/* promise meter: the needle follows the scroll */
 .meter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:5vh;max-width:46rem}
-.meter span{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.1rem,2.3vw,2rem);text-align:center;padding:.7em .3em .55em;border:1px solid var(--line);color:var(--muted);background:rgba(8,9,10,.8);transition:background .4s .9s,color .4s .9s,transform .5s cubic-bezier(.2,1.5,.3,1) .9s,border-color .4s .9s}
-.on .meter span.hit{background:var(--red);border-color:var(--red);color:#0b0b0b;transform:scale(1.12) rotate(-3deg)}
+.meter span{font-family:var(--display);text-transform:uppercase;font-size:clamp(1.1rem,2.3vw,2rem);text-align:center;padding:.7em .3em .55em;border:1px solid var(--line);color:var(--muted);background:rgba(8,9,10,.8);transition:background .3s,color .3s,transform .45s cubic-bezier(.2,1.5,.3,1),border-color .3s}
+.meter span.pass{color:var(--fg);border-color:#55565c}
+.meter span.lit{background:var(--red);border-color:var(--red);color:#0b0b0b;transform:scale(1.12) rotate(-3deg)}
 .needle{height:6px;background:var(--line);max-width:46rem;margin-top:10px;position:relative}
-.needle i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);transition:width 1.1s cubic-bezier(.3,.8,.2,1) .2s}
-.on .needle i{width:62.5%}
+.needle i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red)}
+.needle i::after{content:"";position:absolute;right:-6px;top:-5px;width:12px;height:16px;background:var(--fg)}
 
-/* bot counter list */
 .versus{display:flex;gap:4vw;margin-top:4vh;align-items:flex-end;flex-wrap:wrap}
 .versus div{font-family:var(--display);text-transform:uppercase;line-height:.85}
 .versus .v{font-size:clamp(4rem,12vw,10rem)}
 .versus small{display:block;font-family:var(--text);font-size:.85rem;letter-spacing:.18em;color:var(--muted);margin-top:8px}
 
-.sources{justify-content:flex-start;padding-top:16vh}
 .sources h3{font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:1.6rem;margin-top:4vh;color:var(--accent);transition:color .6s}
 .sources ol{list-style:none;margin-top:2vh;max-width:76ch;display:grid;gap:14px}
 .sources li{font-size:.92rem;line-height:1.5;color:var(--muted);padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
 .sources li a{color:var(--fg);text-decoration-color:var(--line)}
 .sources li a:hover{text-decoration-color:var(--accent)}
-.back{display:inline-block;margin-top:6vh;font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,3vw,2.6rem);text-decoration:none;border-bottom:3px solid var(--accent)}
+.back{display:inline-block;margin-top:6vh;margin-bottom:12vh;font-family:var(--display);text-transform:uppercase;font-size:clamp(1.6rem,3vw,2.6rem);text-decoration:none;border-bottom:3px solid var(--accent)}
 
 @media(max-width:800px){
-  .cards{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr;gap:12px;margin-top:3vh}
+  .card{padding:16px}
   .meter{grid-template-columns:repeat(2,1fr)}
   .dots{right:6px}
-  section{padding-right:12vw}
+  .stick{padding-right:12vw}
+  .keys{display:none}
 }
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .rv,.meter span,.needle i{transition:none}
   .hint i{animation:none}
 }
 </style>
@@ -111,109 +116,113 @@ blockquote h2::after{content:"\201D"}
 <canvas id="field" aria-hidden="true"></canvas>
 <div class="bar" id="bar"></div>
 <a class="home" href="../">← Team</a>
-<div class="count" aria-hidden="true"><b id="cur">01</b> / <span id="tot">15</span></div>
+<p class="keys" aria-hidden="true">Scroll · or <kbd>Space</kbd> <kbd>↓</kbd> <kbd>↑</kbd></p>
+<div class="count" aria-hidden="true">
+  <svg class="ring" viewBox="0 0 22 22"><circle class="bg" cx="11" cy="11" r="9"/><circle class="fg" id="ring" cx="11" cy="11" r="9"/></svg>
+  <span><b id="cur">01</b> / <span id="tot">15</span></span>
+</div>
 <nav class="dots" id="dots" aria-label="Slides"></nav>
 
 <main>
 
-<section data-shape="field" data-theme="promise" aria-label="Title">
-  <p class="label rv">Brexit · Promises and machines</p>
-  <h1 class="rv">Thrive<span class="q">?</span></h1>
-  <p class="lead rv">A promise about trade and jobs. And an army of Twitter accounts that nobody could see.</p>
-  <p class="by rv">Guillermo Martín Carmona · Los Frikis</p>
-  <p class="hint rv">Scroll <i>↓</i></p>
-</section>
+<section data-shape="field" data-theme="promise" data-len="1.6" aria-label="Title"><div class="stick">
+  <p class="label rv" data-at="0">Brexit · Promises and machines</p>
+  <h1 class="rv" data-at="0">Thrive<span class="q">?</span></h1>
+  <p class="lead rv" data-at="0">A promise about trade and jobs. And an army of Twitter accounts that nobody could see.</p>
+  <p class="by rv" data-at="0">Guillermo Martín Carmona · Los Frikis</p>
+  <p class="hint rv" data-at="0">Scroll <i>↓</i></p>
+</div></section>
 
 <!-- ============ PROMISE A5 ============ -->
 
-<section data-shape="arrow" data-theme="promise" aria-label="The promise">
+<section data-shape="arrow" data-theme="promise" aria-label="The promise"><div class="stick">
   <p class="label rv">The promise · Economy and trade · 2016</p>
   <blockquote class="rv"><h2>UK trade and jobs will <span class="acc">thrive</span> after we Vote Leave</h2></blockquote>
   <p class="lead rv">A Vote Leave leaflet. <span class="cite">(Vote Leave, 2016)</span></p>
   <p class="lead rv dim">My question: is the UK economy bigger or smaller than it would be inside the EU?</p>
-</section>
+</div></section>
 
-<section data-shape="prod" data-theme="promise" aria-label="Productivity">
+<section data-shape="prod" data-theme="promise" aria-label="Productivity"><div class="stick">
   <p class="label rv">Official estimate · 1 of 2 · Productivity</p>
-  <p class="big rv"><span class="neg">−4%</span></p>
+  <p class="big rv"><span class="neg" data-count="4" data-pre="−" data-suf="%">−4%</span></p>
   <p class="lead rv">The UK’s long-run productivity, compared with staying in the EU. The main reason: new barriers on UK–EU trade.
     <span class="cite">(Office for Budget Responsibility [OBR], 2026)</span></p>
-</section>
+</div></section>
 
-<section data-shape="trade" data-theme="promise" aria-label="Trade">
+<section data-shape="trade" data-theme="promise" aria-label="Trade"><div class="stick">
   <p class="label rv">Official estimate · 2 of 2 · Trade</p>
-  <p class="big rv"><span class="neg">−15%</span></p>
+  <p class="big rv"><span class="neg" data-count="15" data-pre="−" data-suf="%">−15%</span></p>
   <p class="lead rv">Both exports and imports will be around 15% lower in the long run than if the UK had stayed in the EU.
     <span class="cite">(OBR, 2026)</span></p>
-</section>
+</div></section>
 
-<section data-shape="fall" data-theme="promise" aria-label="Other experts">
+<section data-shape="fall" data-theme="promise" aria-label="Other experts"><div class="stick">
   <p class="label rv">Other experts</p>
-  <p class="big long rv"><span class="neg">−£27bn</span></p>
+  <p class="big long rv"><span class="neg" data-count="27" data-pre="−£" data-suf="bn">−£27bn</span></p>
   <p class="lead rv">in UK goods exports in 2022 (−6.4%), because goods exported to the EU fell by 13.2%. This comes from an LSE paper.
     <span class="cite">(Williams, 2026)</span></p>
   <p class="lead rv dim">Another study says the UK economy was about 8% smaller in 2025 than it would have been inside the EU.
     <span class="cite">(Williams, 2026)</span></p>
-</section>
+</div></section>
 
-<section data-shape="split" data-theme="promise" aria-label="Goods and services">
+<section data-shape="split" data-theme="promise" aria-label="Goods and services"><div class="stick">
   <p class="label rv">Not everything fell</p>
   <h2 class="rv">Goods down. Services up.</h2>
-  <div class="cards rv">
-    <article class="card down">
-      <div class="n">−23%</div>
+  <div class="cards">
+    <article class="card down rv">
+      <div class="n" data-count="23" data-pre="−" data-suf="%">−23%</div>
       <h3>Goods exports to the EU</h3>
       <p>Between 2017 and 2024, according to Logistics UK. Imports from the EU fell only 5%.</p>
       <span class="cite">(Williams, 2026)</span>
     </article>
-    <article class="card">
-      <div class="n acc">+28%</div>
+    <article class="card rv">
+      <div class="n acc" data-count="28" data-pre="+" data-suf="%">+28%</div>
       <h3>Services exports to the EU</h3>
       <p>In 2025, compared with 2019: banking, consulting, culture… a House of Commons paper says they did “strongly”.</p>
       <span class="cite">(Williams, 2026)</span>
     </article>
   </div>
-</section>
+</div></section>
 
-<section data-shape="deals" data-theme="promise" aria-label="New trade deals">
+<section data-shape="deals" data-theme="promise" aria-label="New trade deals"><div class="stick">
   <p class="label rv">New trade deals</p>
   <h2 class="rv">Many deals. <span class="acc">Few new ones.</span></h2>
   <p class="lead rv">The UK trades under agreements with dozens of countries, but most are copies (“roll-overs”) of old EU deals. Australia was the first deal made from scratch: signed in 2021, in force since 2023. New Zealand and the CPTPP bloc are also new.
     <span class="cite">(Department for Business and Trade, 2026; Webb, 2026)</span></p>
   <p class="lead rv dim">The government’s own estimate for the Australia deal: +0.1% of GDP in 15 years.
     <span class="cite">(OBR, 2026)</span></p>
-</section>
+</div></section>
 
-<section data-shape="crash" data-theme="promise" aria-label="Promise meter">
+<section data-shape="crash" data-theme="promise" data-len="2.4" aria-label="Promise meter"><div class="stick">
   <p class="label rv">Promise meter · A5</p>
   <h2 class="rv">Did trade thrive?</h2>
   <div class="rv">
-    <div class="meter" role="img" aria-label="Rating: Broken">
-      <span>Kept</span><span>Partly kept</span><span class="hit">Broken</span><span>Got worse</span>
+    <div class="meter" id="meter" role="img" aria-label="Rating: Broken">
+      <span>Kept</span><span>Partly kept</span><span>Broken</span><span>Got worse</span>
     </div>
-    <div class="needle"><i></i></div>
+    <div class="needle"><i id="needle"></i></div>
   </div>
-  <p class="lead rv">The official forecaster expects less trade and lower productivity than inside the EU. Services grew, but a few new deals do not change the picture.</p>
-</section>
+  <p class="lead rv" data-at=".62">The official forecaster expects less trade and lower productivity than inside the EU. Services grew, but a few new deals do not change the picture.</p>
+</div></section>
 
 <!-- ============ CASE B5 ============ -->
 
-<section data-shape="grid" data-theme="machine" aria-label="What is a bot">
+<section data-shape="grid" data-theme="machine" aria-label="What is a bot"><div class="stick">
   <p class="label rv">The machine · Twitter bots</p>
   <h2 class="rv">What is a <span class="acc">bot?</span></h2>
   <p class="lead rv">An automated account. A script writes the posts and talks to real users, but it looks like a person.
     <span class="cite">(Howard, 2016)</span></p>
   <p class="lead rv dim">Every dot on this page is one bot-like account.</p>
-</section>
+</div></section>
 
-<section data-shape="few" data-theme="machine" aria-label="Few accounts, many messages">
+<section data-shape="few" data-theme="machine" aria-label="Few accounts, many messages"><div class="stick">
   <p class="label rv">A few loud machines</p>
-  <p class="big rv">&lt;1%</p>
+  <p class="big rv">&lt;<span data-count="1" data-suf="%">1%</span></p>
   <p class="lead rv">of the accounts in the study wrote <span class="acc">almost one third</span> of all the messages about the referendum.
     <span class="cite">(Howard &amp; Kollanyi, 2016)</span></p>
-</section>
+</div></section>
 
-<section data-shape="stream" data-theme="machine" aria-label="Which side">
+<section data-shape="stream" data-theme="machine" aria-label="Which side"><div class="stick">
   <p class="label rv">Which side?</p>
   <h2 class="rv">Mostly <span class="acc">Leave.</span></h2>
   <div class="versus rv">
@@ -224,30 +233,30 @@ blockquote h2::after{content:"\201D"}
     <span class="cite">(City, University of London, 2017)</span></p>
   <p class="lead rv dim">In the 48 hours around the vote, Russian-linked accounts posted more than 45,000 tweets for Brexit.
     <span class="cite">(“Dawn of the techlash,” 2018)</span></p>
-</section>
+</div></section>
 
-<section data-shape="vanish" data-theme="machine" aria-label="The bots disappeared">
-  <p class="label rv">After the vote</p>
-  <p class="big long rv" data-count="13493">13,493</p>
-  <p class="lead rv">bot-like accounts <span class="acc">disappeared</span>: they deleted themselves or Twitter removed them. So the people behind them are still hidden.
+<section data-shape="vanish" data-theme="machine" data-len="2.6" aria-label="The bots disappeared"><div class="stick">
+  <p class="label rv" data-at="0">After the vote</p>
+  <p class="big long rv" data-at="0"><span data-count="13493">13,493</span></p>
+  <p class="lead rv" data-at=".1">bot-like accounts <span class="acc">disappeared</span>: they deleted themselves or Twitter removed them. So the people behind them are still hidden.
     <span class="cite">(City, University of London, 2017)</span></p>
-</section>
+</div></section>
 
-<section data-shape="fog" data-theme="machine" aria-label="Did bots change votes">
+<section data-shape="fog" data-theme="machine" aria-label="Did bots change votes"><div class="stick">
   <p class="label rv">Did bots change votes?</p>
   <h2 class="rv">Nobody can <span class="acc">prove it.</span></h2>
   <p class="lead rv">Experts told the UK Parliament that it is very difficult to measure, because the platforms do not release their data.
     <span class="cite">(UK Parliament, n.d.)</span></p>
-</section>
+</div></section>
 
-<section data-shape="field" data-theme="machine" aria-label="Conclusion">
+<section data-shape="field" data-theme="machine" aria-label="Conclusion"><div class="stick">
   <p class="label rv">What my research shows</p>
   <h2 class="rv" style="max-width:15ch">A broken promise. <span class="acc">Bots with no names.</span></h2>
   <p class="lead rv">Trade did not thrive. Bots made Leave look louder than it was, but we cannot measure how many votes they changed.</p>
   <p class="lead rv dim">As a developer: automating posts is smart. Hiding that a machine is talking is unfair.</p>
-</section>
+</div></section>
 
-<section class="sources" data-shape="grid" data-theme="machine" aria-label="Sources">
+<section class="sources flow" data-shape="grid" data-theme="machine" aria-label="Sources"><div class="stick">
   <p class="label rv">Sources · APA 7</p>
   <div class="rv">
   <h3>Promise · Economy and trade</h3>
@@ -268,7 +277,7 @@ blockquote h2::after{content:"\201D"}
   </ol>
   </div>
   <p class="rv"><a class="back" href="../">← Back to the team</a></p>
-</section>
+</div></section>
 
 </main>
 
@@ -276,61 +285,134 @@ blockquote h2::after{content:"\201D"}
 (function(){
   "use strict";
   var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
   var root = document.documentElement, body = document.body;
   var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  var clamp = function(v){ return v < 0 ? 0 : v > 1 ? 1 : v; };
+  var $$ = function(sel, el){ return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
 
-  /* ---------- slide chrome ---------- */
-  var dots = document.getElementById("dots"), cur = document.getElementById("cur");
-  document.getElementById("tot").textContent = pad(sections.length);
-  sections.forEach(function(s, i){
+  /* ---------- slides ---------- */
+  var secs = $$("main > section").map(function(el, i){
+    var stick = el.querySelector(".stick");
+    var g = document.createElement("span");
+    g.className = "ghost"; g.setAttribute("aria-hidden", "true"); g.textContent = pad(i + 1);
+    if (!el.classList.contains("flow")) stick.appendChild(g);
+    el.style.setProperty("--len", el.dataset.len || 2);
+    var rv = $$(".rv", el).map(function(r, k){
+      return {el: r, at: r.dataset.at != null ? +r.dataset.at : Math.min(.6, .04 + k * .11), on: false};
+    });
+    return {el: el, flow: el.classList.contains("flow"), shape: el.dataset.shape, theme: el.dataset.theme,
+            rv: rv, counts: $$("[data-count]", el), top: 0, h: 0, q: -1};
+  });
+  var meterSpans = $$("#meter span"), needle = document.getElementById("needle");
+  var meterSec = secs.filter(function(s){ return s.el.contains(needle); })[0];
+
+  var dots = document.getElementById("dots"), cur = document.getElementById("cur"), ring = document.getElementById("ring");
+  document.getElementById("tot").textContent = pad(secs.length);
+  secs.forEach(function(s, i){
     var b = document.createElement("button");
     b.type = "button";
-    b.setAttribute("aria-label", "Slide " + (i + 1) + ": " + s.getAttribute("aria-label"));
-    b.addEventListener("click", function(){ s.scrollIntoView({behavior: reduce ? "auto" : "smooth"}); });
+    b.setAttribute("aria-label", "Slide " + (i + 1) + ": " + s.el.getAttribute("aria-label"));
+    b.addEventListener("click", function(){ go(i); });
     dots.appendChild(b);
   });
-  var active = -1;
-  function setActive(i){
-    if (i === active) return;
-    active = i;
-    cur.textContent = pad(i + 1);
-    body.dataset.theme = sections[i].dataset.theme;
-    Array.prototype.forEach.call(dots.children, function(d, k){ d.setAttribute("aria-current", k === i ? "true" : "false"); });
-    setShape(sections[i].dataset.shape);
+
+  var ih = innerHeight;
+  function measure(){
+    ih = innerHeight;
+    secs.forEach(function(s){ s.top = s.el.offsetTop; s.h = s.el.offsetHeight; });
+  }
+  // q: how far through a slide we are (0 = just arriving, 1 = about to leave)
+  function qOf(s, y){
+    if (s.flow) return clamp((y - s.top + ih) / (ih * .6));
+    return clamp((y - s.top + ih * .4) / Math.max(1, s.h - ih * .6));
+  }
+  // where the scroll should rest for slide i (everything revealed)
+  function stopOf(i){
+    var s = secs[i];
+    if (s.flow) return s.top;
+    if (i === 0) return 0;
+    return Math.round(s.top - ih * .4 + .78 * (s.h - ih * .6));
   }
 
-  function runCount(el){
-    if (el._done) return; el._done = true;
-    var to = +el.dataset.count;
-    if (reduce) { el.textContent = to.toLocaleString("en-GB"); return; }
-    var t0 = performance.now(), dur = 1500;
+  function fmt(el, v){
+    var n = Math.round(v);
+    el.textContent = (el.dataset.pre || "") + (n >= 1000 ? n.toLocaleString("en-GB") : n) + (el.dataset.suf || "");
+  }
+
+  var active = -1, enter = 1, curIdx = 0;
+  function update(){
+    var y = scrollY, max = root.scrollHeight - ih;
+    document.getElementById("bar").style.transform = "scaleX(" + (max > 0 ? y / max : 0) + ")";
+
+    // the slide coming in (cur) and how far it has come in (enter)
+    curIdx = 0;
+    for (var i = 0; i < secs.length; i++) if (y > secs[i].top - ih) curIdx = i;
+    enter = curIdx === 0 ? 1 : clamp((y - secs[curIdx].top + ih) / ih);
+
+    secs.forEach(function(s){
+      var q = qOf(s, y);
+      if (Math.abs(q - s.q) < .0005) return;
+      s.q = q;
+      s.el.style.setProperty("--q", q.toFixed(3));
+      s.rv.forEach(function(r){
+        var on = q >= r.at;
+        if (on !== r.on){ r.on = on; r.el.classList.toggle("in", on); }
+      });
+      var k = clamp((q - .08) / .5);
+      s.counts.forEach(function(c){ fmt(c, +c.dataset.count * (1 - Math.pow(1 - k, 3))); });
+    });
+
+    // the needle of the promise meter follows the scroll
+    if (meterSec){
+      var m = clamp((meterSec.q - .2) / .4), w = 62.5 * m;
+      needle.style.width = w + "%";
+      meterSpans.forEach(function(sp, j){
+        sp.classList.toggle("pass", w > j * 25 + 4 && j < 2);
+        sp.classList.toggle("lit", j === 2 && w > 55);
+      });
+    }
+
+    var a = enter > .5 ? curIdx : Math.max(0, curIdx - 1);
+    if (a !== active){
+      active = a;
+      cur.textContent = pad(a + 1);
+      body.dataset.theme = secs[a].theme;
+      Array.prototype.forEach.call(dots.children, function(d, k){ d.setAttribute("aria-current", k === a ? "true" : "false"); });
+    }
+    ring.style.strokeDashoffset = (56.55 * (1 - clamp(secs[active].q))).toFixed(2);
+  }
+  var queued = false;
+  addEventListener("scroll", function(){ if (!queued){ queued = true; requestAnimationFrame(function(){ queued = false; update(); }); } }, {passive: true});
+  addEventListener("resize", function(){ measure(); resize(); update(); });
+
+  /* ---------- keyboard / dots: glide to the next resting point ---------- */
+  var tween = null;
+  function glide(to){
+    to = Math.max(0, Math.min(root.scrollHeight - ih, to));
+    if (reduce){ scrollTo(0, to); return; }
+    var from = scrollY, d = to - from, dur = Math.min(1400, 500 + Math.abs(d) / ih * 260), t0 = performance.now();
+    if (tween) cancelAnimationFrame(tween);
     (function step(now){
-      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-      el.textContent = Math.round(to * e).toLocaleString("en-GB");
-      if (k < 1) requestAnimationFrame(step);
+      var k = clamp((now - t0) / dur), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      scrollTo(0, from + d * e);
+      tween = k < 1 ? requestAnimationFrame(step) : null;
     })(t0);
   }
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){
-      if (!en.isIntersecting) return;
-      en.target.classList.add("on");
-      if (en.target.dataset.count) runCount(en.target);
-      Array.prototype.forEach.call(en.target.querySelectorAll("[data-count]"), runCount);
-    });
-  }, {threshold: 0.3});
-  sections.forEach(function(s){ io.observe(s); });
-
-  var bar = document.getElementById("bar");
-  function onScroll(){
-    var max = root.scrollHeight - innerHeight;
-    bar.style.transform = "scaleX(" + (max > 0 ? scrollY / max : 0) + ")";
-    var mid = scrollY + innerHeight / 2, best = 0;
-    for (var i = 0; i < sections.length; i++) if (sections[i].offsetTop <= mid) best = i;
-    setActive(best);
-  }
-  addEventListener("scroll", onScroll, {passive: true});
-  addEventListener("resize", onScroll);
+  function stopTween(){ if (tween){ cancelAnimationFrame(tween); tween = null; } }
+  addEventListener("wheel", stopTween, {passive: true});
+  addEventListener("touchstart", stopTween, {passive: true});
+  function go(i){ glide(stopOf(Math.max(0, Math.min(secs.length - 1, i)))); }
+  addEventListener("keydown", function(e){
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target.tagName; if (t === "INPUT" || t === "TEXTAREA") return;
+    var next = e.key === "ArrowDown" || e.key === "PageDown" || e.key === "ArrowRight" || (e.key === " " && !e.shiftKey);
+    var prev = e.key === "ArrowUp" || e.key === "PageUp" || e.key === "ArrowLeft" || (e.key === " " && e.shiftKey);
+    if (!next && !prev) return;
+    e.preventDefault();
+    var y = tween ? null : scrollY, i;
+    if (next){ for (i = 0; i < secs.length; i++) if (stopOf(i) > (y == null ? scrollY : y) + 8) return go(i); go(secs.length - 1); }
+    else { for (i = secs.length - 1; i >= 0; i--) if (stopOf(i) < (y == null ? scrollY : y) - 8) return go(i); go(0); }
+  });
 
   var mx = 0, my = 0, smx = 0, smy = 0;
   addEventListener("pointermove", function(e){ mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; }, {passive: true});
@@ -339,25 +421,37 @@ blockquote h2::after{content:"\201D"}
   var N = 13493, TAU = Math.PI * 2, seed = 2016;
   function rnd(){ seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   function gauss(){ return (rnd() + rnd() + rnd() + rnd() - 2) / 1.15; }
+  var delay = new Float32Array(N), depth = new Float32Array(N), hash = new Float32Array(N);
+  for (var i = 0; i < N; i++){ delay[i] = rnd(); depth[i] = rnd() - .5; hash[i] = rnd(); }
 
-  // a shape = target x,y in [-1.3,1.3] plus a highlight flag per dot
+  // a shape: target x,y per dot, a highlight flag, and an optional scrub(i, x, y, hl, q, out)
+  // that moves the target with the scroll position of its slide
   function make(fn, opt){
     opt = opt || {};
     var t = new Float32Array(N * 2), a = new Uint8Array(N), o = [0, 0, 0];
     for (var i = 0; i < N; i++){ o[2] = 0; fn(i, o); t[i*2] = o[0]; t[i*2+1] = o[1]; a[i] = o[2]; }
-    return {t: t, a: a, spin: opt.spin || 0, flow: opt.flow || 0, fade: opt.fade == null ? 1 : opt.fade, labels: opt.labels || null, big: opt.big || 1.3};
+    return {t: t, a: a, spin: opt.spin || 0, flow: opt.flow || 0, fade: opt.fade == null ? 1 : opt.fade,
+            labels: opt.labels || null, big: opt.big || 1.3, scrub: opt.scrub || null};
   }
-  // two columns: inside the EU (100) and outside (h)
+  // two columns: inside the EU (100) and outside, which shrinks to h as you scroll
   function columns(h, l1, l2){
-    var left = Math.round(N / (1 + h));
     return make(function(i, o){
-      var inL = i < left, ht = inL ? 1 : h;
-      o[0] = (inL ? -.5 : .5) + (rnd() - .5) * .62;
-      o[1] = 1 - rnd() * 2 * ht;
-      o[2] = inL ? 0 : 1;
-    }, {labels: [[-.5, l1], [.5, l2]]});
+      var inL = i % 2 === 0;
+      o[0] = (inL ? -.5 : .5) + (rnd() - .5) * .62; o[1] = 1 - rnd() * 2; o[2] = inL ? 0 : 1;
+    }, {labels: [[-.5, l1], [.5, l2]], scrub: function(i, x, y, hl, q, out){
+      var k = clamp((q - .08) / .5); k = 1 - Math.pow(1 - k, 3);
+      out[0] = x; out[1] = hl ? 1 - (1 - y) * (1 - (1 - h) * k) : y;
+    }});
   }
   function line(x, y0, y1, k){ return y0 + (y1 - y0) * (x + 1) / 2 + Math.sin(x * 9 + k) * .03; }
+  // dots that are not drawn yet wait at the tip of the pen
+  function pen(lines){
+    return function(i, x, y, hl, q, out){
+      var L = lines[hl ? 1 : 0]; if (!L){ out[0] = x; out[1] = y; return; }
+      var tip = -1 + 2.05 * clamp((q - .05) / .55), xx = Math.min(x, tip);
+      out[0] = xx; out[1] = y - line(x, L[0], L[1], L[2]) + line(xx, L[0], L[1], L[2]);
+    };
+  }
 
   var shapes = {
     field: make(function(i, o){
@@ -365,42 +459,49 @@ blockquote h2::after{content:"\201D"}
       o[0] = Math.cos(a) * r; o[1] = Math.sin(a) * r * .85; o[2] = i % 23 === 0 ? 1 : 0;
     }, {spin: .05}),
     arrow: make(function(i, o){
-      var u = rnd();
-      if (i % 6 === 0){ // arrow head
-        var s = rnd(), side = i % 12 === 0 ? 1 : -1;
-        o[0] = 1 - s * .32; o[1] = -1 + s * .32 * (side > 0 ? 0 : 1) + (side > 0 ? 0 : 0);
-        if (side > 0){ o[0] = 1 - s * .32; o[1] = -1; } else { o[0] = 1; o[1] = -1 + s * .32; }
+      if (i % 6 === 0){
+        var s = rnd();
+        if (i % 12 === 0){ o[0] = 1 - s * .32; o[1] = -1; } else { o[0] = 1; o[1] = -1 + s * .32; }
         o[2] = 1;
       } else {
-        var x = u * 2 - 1;
+        var x = rnd() * 2 - 1;
         o[0] = x; o[1] = -x + Math.sin(x * 7) * .12 + gauss() * .03; o[2] = i % 3 === 0 ? 1 : 0;
       }
-    }),
-    prod: columns(.96, "Inside EU", "Brexit −4%"),
-    trade: columns(.85, "Inside EU", "Brexit −15%"),
+    }, {scrub: function(i, x, y, hl, q, out){
+      // the promise climbs as you scroll
+      var k = clamp((q - .05) / .5), p = -1 + 2 * k;
+      var xx = Math.min(x, p);
+      out[0] = xx; out[1] = y + (x - xx);
+    }}),
+    prod: columns(.96, "Inside EU", "After Brexit −4%"),
+    trade: columns(.85, "Inside EU", "After Brexit −15%"),
     fall: make(function(i, o){
       var x = rnd() * 2 - 1;
-      if (i % 4 === 0){ o[0] = x; o[1] = (rnd() - .5) * .02 + .95; o[2] = 0; } // baseline
+      if (i % 4 === 0){ o[0] = x; o[1] = (rnd() - .5) * .02 + .95; o[2] = 0; }
       else { o[0] = x; o[1] = line(x, -.8, .7, 0) + gauss() * .04; o[2] = 1; }
-    }, {labels: [[-1, "2017"], [1, "2024"]]}),
+    }, {labels: [[-1, "2017"], [1, "2024"]], scrub: pen([null, [-.8, .7, 0]])}),
     split: make(function(i, o){
       var x = rnd() * 2 - 1, up = i % 2 === 0;
       o[0] = x; o[1] = (up ? line(x, .1, -.6, 1) : line(x, -.1, .55, 2)) + gauss() * .035; o[2] = up ? 1 : 0;
-    }, {labels: [[-.5, "White: goods ↓"], [.5, "Colour: services ↑"]]}),
+    }, {labels: [[-.5, "White: goods ↓"], [.5, "Colour: services ↑"]], scrub: pen([[-.1, .55, 2], [.1, -.6, 1]])}),
     deals: make(function(i, o){
-      var k = i % 70, big = k < 3;
-      if (big){
+      var k = i % 70;
+      if (k < 3){
         var c = [[-.55, -.15], [.15, .35], [.6, -.35]][k];
         o[0] = c[0] + gauss() * .14; o[1] = c[1] + gauss() * .14; o[2] = 1;
       } else {
-        var a = k / 67 * TAU, r = 1.15;
-        o[0] = Math.cos(a) * r + gauss() * .035; o[1] = Math.sin(a) * r * .85 + gauss() * .035; o[2] = 0;
+        var a = k / 67 * TAU;
+        o[0] = Math.cos(a) * 1.15 + gauss() * .035; o[1] = Math.sin(a) * 1.15 * .85 + gauss() * .035; o[2] = 0;
       }
     }, {spin: .06}),
     crash: make(function(i, o){
       var x = gauss() * .55, h = Math.max(0, .5 - Math.abs(x) * .5);
       o[0] = x; o[1] = 1.1 - rnd() * h; o[2] = i % 7 === 0 ? 1 : 0;
-    }),
+    }, {scrub: function(i, x, y, hl, q, out){
+      // the dots fall from the top as the needle moves
+      var k = clamp((q - .15 - hash[i] * .3) / .25);
+      out[0] = x * (.4 + .6 * k); out[1] = -1.3 + (y + 1.3) * k * k;
+    }}),
     grid: make(function(i, o){
       var c = i % 116, r = (i / 116) | 0;
       o[0] = (c / 115 - .5) * 2.3; o[1] = (r / 116 - .5) * 2.3; o[2] = 0;
@@ -409,26 +510,27 @@ blockquote h2::after{content:"\201D"}
       var c = i % 116, r = (i / 116) | 0;
       o[0] = (c / 115 - .5) * 2.3; o[1] = (r / 116 - .5) * 2.3;
       o[2] = (Math.imul(i + 11, 2654435761) >>> 8) % 1000 < 9 ? 1 : 0;
-    }, {big: 3.4}),
+    }, {big: 3.6}),
     stream: make(function(i, o){
-      var lane = rnd(), leave = lane < .31 / .48;
+      var leave = rnd() < .31 / .48;
       o[0] = rnd() * 2.8 - 1.4; o[1] = (leave ? -.35 : .45) + gauss() * (leave ? .22 : .13); o[2] = leave ? 1 : 0;
     }, {flow: 1}),
     vanish: make(function(i, o){
-      o[0] = (rnd() * 2 - 1) * 1.4; o[1] = -2.4 - rnd() * 2; o[2] = i % 9 === 0 ? 1 : 0;
-    }, {fade: 0}),
+      var c = i % 116, r = (i / 116) | 0;
+      o[0] = (c / 115 - .5) * 2.3; o[1] = (r / 116 - .5) * 2.3; o[2] = i % 9 === 0 ? 1 : 0;
+    }, {scrub: function(i, x, y, hl, q, out){
+      // one account leaves for every one the counter adds
+      var k = clamp((q - .08) / .5); k = 1 - Math.pow(1 - k, 3);
+      out[0] = x; out[1] = hash[i] < k ? -2.6 - delay[i] * 2 : y;
+    }}),
     fog: make(function(i, o){
       var a = rnd() * TAU, r = .3 + Math.sqrt(rnd()) * 1.3;
       o[0] = Math.cos(a) * r * 1.2; o[1] = Math.sin(a) * r * .8; o[2] = 0;
     }, {spin: .03, fade: .45})
   };
 
-  var pos = new Float32Array(N * 2), ease = new Float32Array(N), shape = shapes.field, snap = true;
-  for (var i = 0; i < N; i++){
-    ease[i] = .03 + rnd() * .06;
-    pos[i*2] = (rnd() - .5) * 5; pos[i*2+1] = (rnd() - .5) * 5;
-  }
-  function setShape(name){ shape = shapes[name] || shapes.field; if (reduce) snap = true; }
+  var pos = new Float32Array(N * 2), flag = new Uint8Array(N), snap = true;
+  for (i = 0; i < N; i++){ pos[i*2] = (rnd() - .5) * 5; pos[i*2+1] = (rnd() - .5) * 5; }
 
   var cv = document.getElementById("field"), ctx = cv.getContext("2d");
   var W = 0, H = 0, dpr = 1;
@@ -438,21 +540,28 @@ blockquote h2::after{content:"\201D"}
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
-  addEventListener("resize", resize); resize();
 
-  var ang = 0, flowX = 0, fade = 1, last = performance.now();
+  var ang = 0, flowX = 0, flowAmt = 0, fade = 1, last = performance.now(), lastY = scrollY, vel = 0;
   var GREEN = [25, 226, 141], CYAN = [34, 211, 255], acc = GREEN.slice();
-  var labelAlpha = 0, shownLabels = null;
+  var labelAlpha = 0, shownLabels = null, oa = [0, 0], ob = [0, 0];
 
   function frame(now){
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     smx += (mx - smx) * .05; smy += (my - smy) * .05;
+    var dy = (scrollY - lastY) / ih; lastY = scrollY;
+    vel += (Math.max(-.12, Math.min(.12, dy)) - vel) * .15;
 
-    if (shape.spin && !reduce) ang += shape.spin * dt;
-    else ang += (Math.round(ang / TAU) * TAU - ang) * (reduce ? 1 : .05);
+    var sc_ = secs[curIdx], sp_ = secs[Math.max(0, curIdx - 1)];
+    var A = shapes[sc_.shape] || shapes.field, B = shapes[sp_.shape] || shapes.field;
+    var qa = Math.max(0, sc_.q), qb = Math.max(0, sp_.q), m = enter;
+    var main = m > .5 ? A : B;
+
+    if (main.spin && !reduce) ang += main.spin * dt;
+    else ang += (Math.round(ang / TAU) * TAU - ang) * (reduce ? 1 : .06);
     var ca = Math.cos(ang), sa = Math.sin(ang);
-    if (!reduce) flowX = (flowX + dt * .35 * shape.flow) % 2.8;
-    fade += (shape.fade - fade) * (reduce ? 1 : .03);
+    flowAmt += ((main.flow && !reduce ? 1 : 0) - flowAmt) * .05;
+    if (!reduce) flowX = (flowX + dt * .35 + Math.abs(vel) * 2) % 2.8;
+    fade = B.fade + (A.fade - B.fade) * m;
 
     var wide = W > 800;
     var ox = (wide ? W * .7 : W * .5) + smx * 14, oy = H * .5 + smy * 10;
@@ -460,42 +569,49 @@ blockquote h2::after{content:"\201D"}
     var target = body.dataset.theme === "machine" ? CYAN : GREEN;
     for (var c = 0; c < 3; c++) acc[c] += (target[c] - acc[c]) * .06;
 
-    ctx.clearRect(0, 0, W, H);
-    var t = shape.t, a = shape.a, k, x, y, rx, s = wide ? 1.6 : 1.3, hs = s * shape.big;
-    var dimA = (wide ? .45 : .22) * fade, hiA = (wide ? 1 : .5) * fade;
-
-    ctx.fillStyle = "rgb(242,241,236)"; ctx.globalAlpha = dimA;
-    for (var pass = 0; pass < 2; pass++){
-      if (pass === 1){ ctx.fillStyle = "rgb(" + (acc[0] | 0) + "," + (acc[1] | 0) + "," + (acc[2] | 0) + ")"; ctx.globalAlpha = hiA; }
-      for (i = 0; i < N; i++){
-        if (pass === 0){
-          k = snap ? 1 : ease[i];
-          pos[i*2]   += (t[i*2]   - pos[i*2])   * k;
-          pos[i*2+1] += (t[i*2+1] - pos[i*2+1]) * k;
-        }
-        if ((a[i] === 1) !== (pass === 1)) continue;
-        x = pos[i*2]; y = pos[i*2+1];
-        if (shape.flow){ x = ((x + flowX + 1.4) % 2.8 + 2.8) % 2.8 - 1.4; }
-        rx = x * ca - y * sa; y = x * sa + y * ca;
-        var z = pass ? hs : s;
-        ctx.fillRect(ox + rx * sc - z / 2, oy + y * sc - z / 2, z, z);
-      }
+    var ta = A.t, tb = B.t, ease = snap ? 1 : .14, x, y, w, tx, ty, ahl, bhl;
+    for (var i = 0; i < N; i++){
+      ahl = A.a[i]; bhl = B.a[i];
+      if (A.scrub) A.scrub(i, ta[i*2], ta[i*2+1], ahl, qa, oa); else { oa[0] = ta[i*2]; oa[1] = ta[i*2+1]; }
+      if (B === A){ ob[0] = oa[0]; ob[1] = oa[1]; }
+      else if (B.scrub) B.scrub(i, tb[i*2], tb[i*2+1], bhl, qb, ob);
+      else { ob[0] = tb[i*2]; ob[1] = tb[i*2+1]; }
+      w = clamp(m * 1.6 - delay[i] * .6);
+      tx = ob[0] + (oa[0] - ob[0]) * w; ty = ob[1] + (oa[1] - ob[1]) * w;
+      pos[i*2] += (tx - pos[i*2]) * ease; pos[i*2+1] += (ty - pos[i*2+1]) * ease;
+      flag[i] = (w > .5 ? ahl : bhl) ? 2 : 1;
     }
     snap = false;
 
-    // chart labels under the shapes that have them
-    if (shape.labels !== shownLabels){ labelAlpha = 0; shownLabels = shape.labels; }
+    ctx.clearRect(0, 0, W, H);
+    var s = wide ? 1.6 : 1.3;
+    var bigK = (A.big > 1.3 && m > .5) ? clamp((qa - .1) / .4) : 0;
+    var hs = s * (1.3 + (A.big - 1.3) * bigK);
+    var par = reduce ? 0 : vel * 6;
+    ctx.fillStyle = "rgb(242,241,236)"; ctx.globalAlpha = (wide ? .45 : .22) * fade;
+    for (var pass = 1; pass <= 2; pass++){
+      if (pass === 2){ ctx.fillStyle = "rgb(" + (acc[0] | 0) + "," + (acc[1] | 0) + "," + (acc[2] | 0) + ")"; ctx.globalAlpha = (wide ? 1 : .5) * fade; }
+      var z = pass === 2 ? hs : s, hz = z / 2;
+      for (i = 0; i < N; i++){
+        if (flag[i] !== pass) continue;
+        x = pos[i*2]; y = pos[i*2+1] + par * depth[i];
+        if (flowAmt > .001) x += ((((x + flowX + 1.4) % 2.8) + 2.8) % 2.8 - 1.4 - x) * flowAmt;
+        ctx.fillRect(ox + (x * ca - y * sa) * sc - hz, oy + (x * sa + y * ca) * sc - hz, z, z);
+      }
+    }
+
+    if (main.labels !== shownLabels){ labelAlpha = 0; shownLabels = main.labels; }
     if (shownLabels && wide){
       labelAlpha = Math.min(1, labelAlpha + dt * 1.2);
       ctx.globalAlpha = labelAlpha * .9; ctx.fillStyle = "rgb(154,152,144)";
       ctx.font = "600 12px system-ui,Segoe UI,Arial,sans-serif"; ctx.textAlign = "center";
       shownLabels.forEach(function(l){ ctx.fillText(l[1].toUpperCase(), ox + l[0] * sc, oy + 1.16 * sc); });
     }
-
     requestAnimationFrame(frame);
   }
 
-  onScroll();
+  measure(); resize(); update();
+  addEventListener("load", function(){ measure(); update(); });
   requestAnimationFrame(frame);
 })();
 </script>
